@@ -1,8 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { ChevronDown, Menu, Search as SearchIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useStore } from "../lib/store";
+import { hasOwnPlan } from "../practice/streak";
 import Brand from "./Brand";
 import AccountButton from "./AccountButton";
 import InstallButton from "./InstallButton";
@@ -39,9 +41,18 @@ const LANDING_LINKS: SiteNavItem[] = [
   { to: "/quant", label: "Quant", soon: true },
   { to: "/practice", label: "Practice" },
 ];
+/**
+ * The landing page is the one wide screen with no sidebar, so Today could only be reached through All pages or
+ * search. It joins the bar first, where the sidebar also puts it (the wordmark beside it is Home), and only for a
+ * student who has a plan: to anyone else it would lead to an empty day. It is an ordinary link, because the page
+ * already shows the day's ring and minutes just below; a second copy up here would only repeat them.
+ */
+const TODAY_LINK: SiteNavItem = { to: "/today", label: "Today" };
 
 export default function SiteHeader({ landing, panel, onLoadPanel, open, onOpenChange, onLoadMenu, onOpenMenu, onOpenSearch }: SiteHeaderProps) {
   const root = useRef<HTMLElement>(null);
+  const { state } = useStore();
+  const planned = useMemo(() => hasOwnPlan(state), [state]);
   useEffect(() => {
     if (!open) return;
     const key = (event: KeyboardEvent) => { if (event.key === "Escape") onOpenChange(false); };
@@ -56,8 +67,9 @@ export default function SiteHeader({ landing, panel, onLoadPanel, open, onOpenCh
     {landing && <header ref={root} className="sticky top-0 z-40 hidden bg-background/95 px-gutter backdrop-blur-md lg:block">
       <div className="mx-auto flex h-[4.5rem] max-w-[1440px] items-center justify-between gap-5">
         <Brand />
-        <nav aria-label="Main" className="flex items-center gap-4 xl:gap-6">
-          {LANDING_LINKS.map((item) => (
+        {/* Six items only just clear a 1024 screen, so they sit closer there and keep their usual room from 1280 up. */}
+        <nav aria-label="Main" className="flex items-center gap-3 xl:gap-6">
+          {(planned ? [TODAY_LINK, ...LANDING_LINKS] : LANDING_LINKS).map((item) => (
             <Link key={item.to} to={item.to} className={linkClass}>
               {item.label}{item.soon && <span className="ml-1.5 text-sm font-normal text-muted-foreground">Soon</span>}
             </Link>

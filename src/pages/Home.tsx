@@ -10,7 +10,7 @@ import { todayIso } from "../lib/date";
 import { calm, loadGsap } from "../lib/motion";
 import { YearSwitch } from "../components/YearSwitch";
 import { useStore } from "../lib/store";
-import { activityDays } from "../practice/streak";
+import { activityDays, hasOwnPlan } from "../practice/streak";
 import { opensIn, SECTION_BY_ID, SECTIONS } from "../sections";
 import { curveColumns, Z99 } from "./home/curve";
 import { Head } from "./home/Head";
@@ -168,9 +168,9 @@ export default function Home() {
   const { state } = useStore();
   const isNew = activityDays(state).size === 0;
   // A student who answered the one-minute setup has asked for a plan of their own, so their day belongs under the
-  // hero even before they have ticked anything: it used to sit at the foot of the page until they did. Skipping the
-  // setup leaves the standard plan, which is not the same as asking for one, so it does not count.
-  const todayFirst = !isNew || (!!state.about.setup && !state.about.setup.skipped);
+  // hero even before they have ticked anything: it used to sit at the foot of the page until they did. The landing
+  // bar shows its Today link on the same test (practice/streak.ts).
+  const todayFirst = hasOwnPlan(state);
   const total = CAT_PATTERN.reduce((a, s) => ({ q: a.q + s.questions, m: a.m + s.minutes }), { q: 0, m: 0 });
   const today = <Suspense fallback={<div className="min-h-[32rem]" />}><TodayLine /></Suspense>;
 
