@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { PAPERS_PAGE } from "../../data/papers";
+import { PAPERS_PAGE, SECTION_PAGES_LIST } from "../../data/papers";
 import { shortDate, todayIso, uid } from "../../lib/date";
 import { calm, loadGsap, type Gsap } from "../../lib/motion";
 import { usePref } from "../../lib/prefs";
@@ -248,7 +248,7 @@ export default function DilrPractice({ next }: { next: LrMeta | undefined }) {
             <p>Five sets you have not seen, 40 minutes. Pick your order before solving, then see where the minutes went and which pick cost you.{arena ? ` Your picks were right ${arena.pct}% of the time over ${arena.rounds} rounds.` : ` ${freshLeft(state.lrAttempts, state.arenaRounds)} fresh sets left for rounds.`}</p>
           </Row>
           <PaperRow>
-            <p>Sit the DILR section of a past paper alone: 40 minutes, read all the sets first and pick two or three. Papers up to 2020 come with solutions, later ones with answer keys. From <TextLink to={PAPERS_PAGE}>Bodhee Prep</TextLink>.</p>
+            <p>Sit the DILR section of a past paper alone: 40 minutes, read all the sets first and pick two or three. Papers up to 2020 come with solutions, later ones with answer keys. From <TextLink to={PAPERS_PAGE}>Bodhee Prep</TextLink>; CAT 2024 Slot 3 and CAT 2025 by section <TextLink to={SECTION_PAGES_LIST}>on 2IIM</TextLink>.</p>
           </PaperRow>
           <Row title="Sets and sections on other sites" action={<LinkButton to="/dilr" variant="secondary">Open the DILR page</LinkButton>}>
             <p>Past CAT sets by topic, hundreds of sets with video solutions, free timed sections and mocks, all checked, on the DILR page's Practice tab.</p>

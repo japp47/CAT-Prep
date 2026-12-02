@@ -12,7 +12,7 @@ import { useGsap } from "../lib/motion";
  * exam. The strip slides in once on arrival (GSAP), and not at all under reduced motion.
  */
 
-const STATUS = { official: ["Official", "success"], expected: ["Expected", "warning"], tip: ["Tip", "default"] } as const;
+const STATUS = { official: ["Official", "success"], reported: ["Reported", "warning"], expected: ["Expected", "warning"], tip: ["Tip", "default"] } as const;
 const EXAMS = ["All", ...new Set(UPDATES.map((u) => u.exam))];
 /** The filter's tabs, each with how many updates it holds. */
 const TABS = EXAMS.map((id) => ({ id, label: id, count: id === "All" ? UPDATES.length : UPDATES.filter((u) => u.exam === id).length }));
@@ -36,7 +36,7 @@ export default function Updates() {
   return (
     <Page>
       <PageHeader title="Important updates">
-        Dates and changes for CAT and other MBA exams. <b className="font-semibold">Official</b> means the exam body has published it; <b className="font-semibold">Expected</b> rests on past years or on reports, and may change. Always confirm on the official site before you act. Every entry checked on {mediumDate(CHECKED)}.
+        Dates and changes for CAT and other MBA exams. <b className="font-semibold">Official</b> means the exam body has published it; <b className="font-semibold">Reported</b> comes from news or coaching reports and is not yet official; <b className="font-semibold">Expected</b> rests on past years, and may change. Always confirm on the official site before you act. Every entry checked on {mediumDate(CHECKED)}.
       </PageHeader>
       <SwitchTabs label="Filter by exam" panel="updates-list" value={f} onChange={setF} options={TABS} className="-mt-4" />
       {/* Desktop: the updates on the left, the dates ahead as a calendar column that stays in view. Phone: the dates as a
@@ -77,7 +77,7 @@ function ComingUp({ ahead }: { ahead: ReturnType<typeof comingUp> }) {
               <span className="flex flex-1 flex-col gap-1 lg:gap-0.5">
                 <span className="text-base leading-snug font-semibold">{x.what}</span>
                 <span className={cn("mt-auto pt-1 text-sm lg:pt-0", first ? "font-semibold" : "text-muted-foreground")}>
-                  {daysLeft(x.left)}{x.u.status === "expected" ? ", expected" : ""}
+                  {daysLeft(x.left)}{x.u.status === "expected" || x.u.status === "reported" ? ", " + x.u.status : ""}
                 </span>
               </span>
             </a>

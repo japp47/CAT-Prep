@@ -15,7 +15,7 @@ export const GUIDES: Guide[] = [
   {
     id: "start-here", tag: "Start", minutes: 4,
     title: "Start here: a year to CAT 2027",
-    summary: "What the next 13 months look like, and how to use this site day to day.",
+    summary: "The year from now to CAT 2027, month by month, and how to use this site day to day.",
     parts: [
       { h: "The shape of the year", ol: [
         "Foundation, to 31 January. Build a reading habit, learn every question type untimed, learn word roots.",
@@ -125,23 +125,23 @@ export const GUIDES: Guide[] = [
   },
   {
     id: "last-25-days", tag: "Strategy", minutes: 4,
-    title: "The last 25 days before CAT 2026",
-    summary: "For students sitting CAT on 29 November 2026: mocks, analysis and rest, with no new topics.",
+    title: "The last 25 days before CAT",
+    summary: "The final stretch before your CAT, in any year: mocks, analysis and rest, with no new topics.",
     parts: [
       { h: "The one rule", p: ["Nothing new now. A new topic in the last month costs more confidence than it gains marks. Every hour goes to mocks, their analysis and your own mistakes."] },
       { h: "Week by week", ol: [
-        "4 to 15 November: three full mocks a week on the real interface, each analysed the next day. Take the official mock as soon as it is up on iimcat.ac.in. Keep at most three fixes from each mock.",
-        "16 to 24 November: two mocks a week, at your slot's time once the admit card shows it. Sectionals only for your weakest section. Read your Error log every day.",
-        "25 to 28 November: your last full mock on 25 or 26 November. Then short sets, the Error log and formula notes. Print the admit card, check the route to the centre, and sleep at the hours your slot needs.",
-        "29 November: the Exam day checklist, the next guide.",
+        "25 to 14 days before: three full mocks a week on the real interface, each analysed the next day. Take the official mock as soon as it is up on iimcat.ac.in. Keep at most three fixes from each mock.",
+        "13 to 5 days before: two mocks a week, at your slot's time once the admit card shows it. Sectionals only for your weakest section. Read your Error log every day.",
+        "The last four days: your last full mock three or four days before. Then short sets, the Error log and formula notes. Print the admit card, check the route to the centre, and sleep at the hours your slot needs.",
+        "Exam day: the Exam day checklist, the next guide.",
       ] },
       { h: "Section by section", ul: [
         "VARC: read the passage before the questions, and attempt the TITA para jumbles. Keep to the attempt order your mocks settled.",
-        "DILR: spend the first three to five minutes reading all five sets, pick two or three, and leave a set after five to seven minutes with no way in. Two sets solved fully beats four half done.",
+        "DILR: spend the first three to five minutes reading all five sets, pick two or three, and leave a set after five to seven minutes with no way in. Two sets solved fully beats four half done. CAT 2026 turned on exactly this choice.",
         "Quant: two rounds, easy questions first, and skip anything that has no first step in a minute. TITA answers have no negative marking.",
       ] },
       { h: "On this site", ul: [
-        "Today's plan counts down to CAT 2027. For these 25 days use these instead: Analyse a mock in Progress after every mock, the VARC sectional, Set Selection Arena rounds for DILR picking, and the Error log.",
+        "Today's plan is in its Taper phase by now. Add to it: Analyse a mock in Progress after every mock, the VARC sectional, Set Selection Arena rounds for DILR picking, and the Error log.",
         "Log every mock in Progress so the percentile estimator and your report card follow your scores.",
       ] },
       { h: "Look after yourself", p: ["Sleep and routine matter more than one more mock. A bad mock in the last week says little about the exam; analyse it, keep one fix and move on."] },

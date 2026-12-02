@@ -11,7 +11,8 @@ This is the first of four documents. Read them in this order:
 | Implement | `docs/implement.md` | Branch by branch: files, data changes, tasks, tests, commit message |
 
 Feature numbers match the numbered list in `docs/plan.md` Part 1 (1 to 40). Features added on 21 Oct 2026 from the research review are 41 to 49; F50 came from the step 3 research. F56 to F78 (thinking practice, reminders, community, the manager track) came from the owner's proposals of 23 Oct 2026, reviewed in `docs/research/beyond-cat.md`.
-Last updated 23 Oct 2026.
+F104 to F111 came from the research after CAT 2026 (2 Dec 2026).
+Last updated 2 Dec 2026.
 
 ---
 
@@ -690,6 +691,53 @@ Research: `docs/research/notifications.md`. This is the functional spec. The ema
 - every email passes SPF, DKIM and DMARC and has one-click unsubscribe;
 - every rule above has a test.
 
+### After CAT 2026 (2 Dec 2026; research `reports/After CAT 2026 what 99ile builds.md`, D117 to D120)
+CAT 2026 was held on 29 November. None of these features is for its takers: no score calculator, no answer-key tool, nothing about the 2026 score (D120). They are for students starting CAT 2027 now, repeaters included. The USP they share: **proven, not asserted.** Every claim on the site can be checked: the answer by the line that decides it, a set's difficulty by measured times, a plan change by the dated pattern change behind it.
+
+#### F104. News that says how sure it is, and papers that stay current — Built 2 Dec 2026 (`chore/after-cat-2026`)
+**Problem.** After an exam the news page mixes the official bulletin, coaching reports and guesses. On 2 Dec 2026 our page still counted down to CAT 2026, and CAT 2024 Slot 3 and CAT 2025 had no paper link, because the PDF source never published them.
+**What the student gets.** Every update is marked Official, Reported (news or coaching reports, not yet the IIM's own words), Expected or Tip, with the date it was last checked. The Guides page no longer features a "sitting CAT 2026?" guide; the last-25-days guide is year-free. Past papers without a PDF link the section pages on 2IIM (VARC and DILR) from the plan and the practice pages.
+**How.** `data/updates.ts` (`status` gains `reported`, `CHECKED`), `data/papers.ts` (`sectionPage`), a test that every paper before CAT 2026 has a PDF or a section page.
+**Done when:** no page counts down to a past exam; every paper in the plan's list before CAT 2026 opens a real page (checked 2 Dec 2026: all 12 new section pages return 200). The CAT 2026 slots link Cracku's memory-based papers until exact ones exist.
+
+#### F105. The pattern change log — Planned (December, after the response sheets)
+**Problem.** CAT changes a little each year (2026: odd-sentence-out dropped, a three-question vocabulary cloze added, DILR sets with missing data and no charts). Coaching calendars and printed books follow a year later.
+**What the student gets.** A dated public page, "What changed in CAT 2026, and how 99ile's plan changed", one row per change: what changed, the source, what 99ile did (a new drill, a different daily mix). Rows are added only after the response sheets confirm a change; until then the change is marked reported.
+**How.** Content in the repo (`data/changes.ts` or JSON), each row pointing at the code change it caused (`DAILY_MIX`, drill banks). A test that every confirmed row names one.
+**Done when:** the page lists the confirmed 2026 changes and the plan follows them the same week.
+
+#### F106. Vocabulary cloze — Planned (December, only if the response sheets confirm it)
+**Problem.** Reports say CAT 2026 replaced odd-sentence-out with a three-question cloze: a paragraph with blanks, each filled from four words.
+**What the student gets.** A VA kind with about 20 original paragraphs, each option's trap explained as in the other VA kinds, in the daily mix in place of odd-sentence-out.
+**How.** A `cloze` kind in `practice/va/`, JSON in `content/va/`, `DAILY_MIX` re-weighted and the plan's odd-sentence-out extra (`x-tita` in `sections/varc/plan.ts`) reconsidered (F105 records why).
+**Done when:** the response sheets show the cloze; 20 paragraphs pass the content tests; the mix change is in the change log.
+
+#### F107. Last-attempt on-ramp — Planned (results week, early January 2027; part 2 of F82 moved forward)
+**Problem.** Repeaters decide whether to try again when the results come out, then restart from chapter one.
+**What the student gets.** On the setup, "I sat CAT 2026": the student types their sectional percentiles from the scorecard and re-solves their own slot's paper untimed through the existing mock review. Code sets the first protocol by last percentile (concepts first when low, weekly mocks from day one when high). A card: "N of the marks I lost were ones I solved untimed."
+**How.** `planner/fit.ts` rules, the mock review's re-solve (built), the CAT 2026 slot papers once exact versions exist.
+**Done when:** a repeater gets a different first month from a first-time taker with the same hours; nothing computes a 2026 score or percentile.
+
+#### F108. One article, one verified set, shared — Planned (February to March 2027; needs D5)
+**Problem.** Each student who brings the same article to the extension pays for a new generation and a new check, and the set nobody else will see is never improved.
+**What the student gets.** The second student to bring an article gets the same checked set at once. A public "most-practised articles this week" page lists title, link and counts, never the article's text.
+**How.** Sets keyed by the article's canonical URL, stored after the blind second-model check (D108); counts only, no ids (D5).
+**Done when:** a repeat URL is served from the store with no model call; the cache hit rate is on the admin page.
+
+#### F109. Rated by the clock — Planned (February to March 2027; needs D5)
+**Problem.** After CAT 2026 two institutes rated the same section Easy and Difficult. "Difficulty" is an opinion everywhere.
+**What the student gets.** Each set shows the median time and accuracy of 99ile students, labelled "our estimate" (from the set's `minutes`) until enough attempts exist (A36).
+**How.** Aggregate counts per set version on the API (D5), no per-student data; a minimum count before a number is shown.
+**Done when:** no set shows a measured number from fewer than the minimum attempts; the numbers match a recount from the attempts table.
+
+#### F110. The five-set scan — Planned (December; content and posts, no new code)
+**What the student gets.** A daily 20-second pick: five original set openers in the 2026 DILR archetypes (tournament, network, missing data, pebble game), "pick two". The next day: the Arena's pick rates and medians and a Replay clip that stops one step before the answer (F101).
+**How.** Original sets only, solved by two agents (D79), posted as Instagram stories and Shorts linking to the set.
+
+#### F111. What you don't need to buy before June — Planned (February to March 2027)
+**What the student gets.** A dated, sourced page of CAT 2027 course prices (₹25,000 to ₹55,000 in December 2026) and what each phase of preparation needs, so a starter does not pay in December for mocks they will use in June.
+**How.** Content with sources and a "checked on" date, like the updates page.
+
 ### Community: learn together, solve independently
 Review: `docs/research/beyond-cat.md` §2. Needs accounts (B7, Google sign-in): posting is tied to an account, never to an anonymous sync identity. 18 and over, as sync. Text and maths (KaTeX) first; images later.
 
@@ -770,11 +818,11 @@ Short; each gets a full entry here when it moves into the next two steps.
 | 28 | Mock tracker by section (folds into F12 when DILR and Quant ship) | 6 |
 | 30 | Calendar export of the whole timetable | 6 |
 | 8, 9 | Past-paper catalogue, library filters by question type | 8 |
-| 10 | SEO: pre-rendered routes, sitemap | 8 |
-| 18 | Share card | 8 |
+| 10 | SEO: pre-rendered routes, sitemap | Dec 2026–Jan 2027 (moved from step 8 on 2 Dec 2026) |
+| 18 | Share card | Dec 2026–Jan 2027 (moved from step 8 on 2 Dec 2026) |
 | 37, 38 | Daily leaderboard, accountability partner link: **folded into study groups (F69)**, a leaderboard inside the group only | 6b |
 | 40 | "Practice this article" bookmarklet (becomes the Chrome extension, F53) | 7 |
-| 49 | Privacy-friendly usage counts (which pages are used; no per-student data) | open decision |
+| 49 | Privacy-friendly usage counts (which pages are used; no per-student data) | **Built 2 Dec 2026 (D5):** daily totals of pages, features, referrers and timed first tries of sets; staff read them on the admin page |
 | 31, 32 | B-school calculator, exam calendar | 10 |
 | 20 | Hindi explanations | when there is help |
 | — | Story submissions | later |
@@ -783,6 +831,7 @@ Short; each gets a full entry here when it moves into the next two steps.
 ## 5. Not doing
 - A general chatbot. AI has a job tied to the student's own practice, or it is not built.
 - Copying real CAT questions or coaching material into the site.
+- Anything for students who have just sat a CAT: score calculators, answer-key tools, "expected percentile" pages (D120).
 - Mandatory sign-up, ads, or selling data.
 - Counting hours studied as progress on its own.
 - Direct messages between students, a general social feed, follower counts.

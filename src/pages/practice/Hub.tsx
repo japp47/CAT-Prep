@@ -10,7 +10,7 @@ import { StreakBadge } from "../../components/StreakBadge";
 import { rcOfDay } from "../../practice/daily";
 import { dueRedo } from "../../practice/redo";
 import type { RcMeta } from "../../practice/types";
-import { SECTION_BY_ID, SECTIONS } from "../../sections";
+import { opensIn, SECTION_BY_ID, SECTIONS } from "../../sections";
 import type { SectionDef, SectionId } from "../../sections/types";
 import NotFound from "../NotFound";
 import DilrPractice, { LR_ORDER } from "./DilrPractice";
@@ -98,7 +98,7 @@ function Hub({ sec }: { sec: SectionDef }) {
 function Later({ sec }: { sec: SectionDef }) {
   return (
     <div className="flex flex-col gap-4 rounded-xl bg-card p-5 sm:p-6">
-      <h2 className="text-heading font-semibold">{sec.name} practice starts in January 2027</h2>
+      <h2 className="text-heading font-semibold">{sec.name} practice starts {opensIn(sec, todayIso())}</h2>
       <p className="measure text-base text-muted-foreground">{sec.tagline} Until then, its page lists what is coming, and you can log Quant mocks in Progress and Quant mistakes in the Error log.</p>
       <div className="flex flex-wrap gap-3"><LinkButton to={"/" + sec.id} variant="secondary">Open the {sec.short} page</LinkButton></div>
     </div>

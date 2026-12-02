@@ -5,8 +5,9 @@ import { cn } from "@/lib/utils";
 import { FeedbackInvite, Page, PageHeader, Section } from "../components/kit";
 import { ROADMAP, UPDATED, type RoadGroup } from "../data/roadmap";
 import { API_ENABLED, SIGNIN_ENABLED } from "../lib/api";
-import { mediumDate } from "../lib/date";
+import { mediumDate, todayIso } from "../lib/date";
 import { useGsap } from "../lib/motion";
+import { opensIn, SECTION_BY_ID } from "../sections";
 
 /**
  * What's coming, redesigned 4 Nov 2026 (docs/design/info-pages.md): what shipped this month as cards, everything else
@@ -20,7 +21,7 @@ export default function Roadmap() {
   return (
     <Page>
       <PageHeader title="What's coming">
-        The site grows one step at a time. VARC and DILR are live; harder DI sets, AI feedback{SIGNIN_ENABLED ? "" : API_ENABLED ? " and optional sign-in" : " and sync between devices"} come next, then Quant from January. Updated {mediumDate(UPDATED)}.
+        The site grows one step at a time. VARC and DILR are live; harder DI sets, AI feedback{SIGNIN_ENABLED ? "" : API_ENABLED ? " and optional sign-in" : " and sync between devices"} come next, then Quant {opensIn(SECTION_BY_ID.quant, todayIso())}. Updated {mediumDate(UPDATED)}.
       </PageHeader>
 
       <Section title="New this month">

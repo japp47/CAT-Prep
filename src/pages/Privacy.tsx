@@ -4,7 +4,7 @@ import { Page, Section } from "@/components/kit";
 import { CONTACT_EMAIL } from "@/data/site";
 
 /** When this notice last changed. Update it with any change below. */
-const UPDATED = "18 November 2026";
+const UPDATED = "2 December 2026";
 
 const P = ({ children }: { children: React.ReactNode }) => <p className="text-base leading-7 text-foreground/85">{children}</p>;
 const List = ({ items }: { items: React.ReactNode[] }) => (
@@ -43,6 +43,7 @@ export default function Privacy() {
           "AI features (summary feedback, sets from your own articles) need Google sign-in and send only the text you ask about.",
           "The Chrome extension reads a page only when you click it, and never your browsing history.",
           "No ads, no selling of data, no tracking across sites.",
+          "We count how the site is used as daily totals (how often a page was opened, how long a set took), never who did it.",
           <>You can download what the server has, and delete it, at any time on the <Link className="underline underline-offset-4" to="/you#sync">You page</Link>.</>,
         ]} />
       </Section>
@@ -99,6 +100,17 @@ export default function Privacy() {
             <P>The servers that host 99ile see your network address with each request, as every website does, and keep it in their logs for 7 days.</P>
           </Section>
 
+          <Section title="Counting how the site is used" className="rounded-xl bg-card p-5 sm:p-6">
+            <P>With or without sync, your browser adds up a few numbers each day and sends them to the 99ile server every minute or two:</P>
+            <List items={[
+              "Which pages were opened, by name without anything that points to you: “/practice/rc”, not the set or the review you opened.",
+              "A few actions, such as finishing the setup or a VA drill.",
+              "Where a visit came from: the site's name, such as “instagram.com”, or “direct”. Never the full address.",
+              "For a set from the library tried for the first time: how many whole minutes it took and how many answers were right. This is how we will show how long a set really takes.",
+            ]} />
+            <P>The server adds these to totals for the day and keeps nothing else: no id, no device, no network address, no cookie. Nobody, including us, can tell from them what one person did. They help us see which features are used and how hard each set is.</P>
+          </Section>
+
           <Section title="AI features" className="rounded-xl bg-card p-5 sm:p-6">
             <P>Only when you are signed in with Google and ask for them.</P>
             <List items={[
@@ -139,6 +151,7 @@ export default function Privacy() {
               "Server request logs with network addresses: 7 days.",
               "The text of an article you made a set from: up to 90 days, then it is deleted. The set's questions, your answers and mistakes stay in your progress.",
               "Counts of AI requests and article sets, used for the daily limits: 14 days.",
+              "Daily usage totals: kept, as they say nothing about any one person.",
               "Problem reports: until the question is dealt with, then one more year. The daily emails are deleted from the team's inbox within a year too.",
             ]} />
           </Section>

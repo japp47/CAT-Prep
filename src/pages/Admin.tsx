@@ -14,6 +14,7 @@ import NotFound from "./NotFound";
 
 const RemindersView = lazy(() => import("./admin/RemindersView"));
 const AiView = lazy(() => import("./admin/AiView"));
+const UsageView = lazy(() => import("./admin/UsageView"));
 
 /**
  * The admin page (docs/feature.md F79, B8): problem reports grouped by question, and counts. Only staff get here;
@@ -23,8 +24,8 @@ export default function Admin() {
   const [me, setMe] = useState<StaffMe | null | undefined>(undefined);
   useEffect(() => { if (API_ENABLED) void isStaff().then(setMe); else setMe(null); }, []);
   const can = (p: string) => !!me?.permissions.includes(p);
-  type Tab = "reports" | "overview" | "reminders" | "ai";
-  const tabs = [can("feedback.read") && "reports", can("stats.read") && "overview", can("stats.read") && "reminders", can("stats.read") && "ai"].filter(Boolean) as Tab[];
+  type Tab = "reports" | "overview" | "usage" | "reminders" | "ai";
+  const tabs = [can("feedback.read") && "reports", can("stats.read") && "overview", can("stats.read") && "usage", can("stats.read") && "reminders", can("stats.read") && "ai"].filter(Boolean) as Tab[];
   const [tab, setTab] = useState<Tab>("reports");
   const shown = tabs.includes(tab) ? tab : tabs[0];
 
@@ -32,11 +33,12 @@ export default function Admin() {
   if (me === null) return <NotFound />;
   return (
     <Page width="wide">
-      <PageHeader title="Admin">Signed in as <span className="[overflow-wrap:anywhere]">{me.email}</span>. Problem reports, counts, reminders and AI; no student&rsquo;s answers are ever shown here.</PageHeader>
-      {tabs.length > 1 && <Segmented label="Admin view" className="max-sm:w-full max-sm:flex-wrap max-sm:[&>button]:flex-1 max-sm:[&>button]:basis-[calc(50%-0.25rem)] max-sm:[&>button]:px-2" value={shown} onChange={setTab} options={([["reports", "Reports"], ["overview", "Overview"], ["reminders", "Reminders"], ["ai", "AI"]] as [Tab, string][]).filter(([t]) => tabs.includes(t))} />}
+      <PageHeader title="Admin">Signed in as <span className="[overflow-wrap:anywhere]">{me.email}</span>. Problem reports, counts, usage, reminders and AI; no student&rsquo;s answers are ever shown here.</PageHeader>
+      {tabs.length > 1 && <Segmented label="Admin view" className="max-sm:w-full max-sm:flex-wrap max-sm:[&>button]:flex-1 max-sm:[&>button]:basis-[calc(50%-0.25rem)] max-sm:[&>button]:px-2" value={shown} onChange={setTab} options={([["reports", "Reports"], ["overview", "Overview"], ["usage", "Usage"], ["reminders", "Reminders"], ["ai", "AI"]] as [Tab, string][]).filter(([t]) => tabs.includes(t))} />}
       {shown === "reports" && <Reports canResolve={can("feedback.resolve")} />}
       {shown === "overview" && <OverviewView />}
       {shown === "reminders" && <Suspense fallback={<Skeleton className="h-64 w-full" />}><RemindersView canManage={can("reminders.manage")} /></Suspense>}
+      {shown === "usage" && <Suspense fallback={<Skeleton className="h-64 w-full" />}><UsageView /></Suspense>}
       {shown === "ai" && <Suspense fallback={<Skeleton className="h-64 w-full" />}><AiView /></Suspense>}
     </Page>
   );

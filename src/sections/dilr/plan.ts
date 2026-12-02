@@ -1,5 +1,5 @@
 import { phaseIn } from "../../data/exam";
-import { paperPdf } from "../../data/papers";
+import { paperPdf, sectionPage } from "../../data/papers";
 import { diffDays, dow } from "../../lib/date";
 import type { Block, DayTemplate, Link, PlanCtx } from "../types";
 import { PRACTICE_PAPERS, REAL_PAPERS } from "../varc/plan";
@@ -59,10 +59,10 @@ function nextPaper(list: string[], ctx: PlanCtx): string | null {
 function paper(list: string[], label: string, ord: number, ctx: PlanCtx): Block {
   const p = nextPaper(list, ctx);
   if (!p) return B("paper", "Mock DILR section, timed", 40, 40, 1, ord, "You have done every paper in this set. Take a DILR sectional from your mock series instead.", [PRACTICE], { kind: "paper", paper: "", pkind: "Sectional" });
-  const pdf = paperPdf(p);
+  const pdf = paperPdf(p), page = pdf ? undefined : sectionPage(p, "DILR");
   return B("paper", label + ": " + p, 40, 40, 1, ord,
     "Only the DILR section, 40 minutes, timed. Read every set first and pick two or three before solving. Log your score when you finish.",
-    [...(pdf ? [["Download the paper", pdf] as Link] : []), PRACTICE], { kind: "paper", paper: p, pkind: "Past paper" });
+    [...(pdf ? [["Download the paper", pdf] as Link] : page ? [["The DILR section (2IIM)", page] as Link] : []), PRACTICE], { kind: "paper", paper: p, pkind: "Past paper" });
 }
 const analysis = (ord: number): Block =>
   B("analysis", "Analyse that section", 20, 15, 2, ord, "For each set: was it the right pick, what was the first move, and what cost time. Add the misses to the Error log.", [["Error log", "/errors"]]);

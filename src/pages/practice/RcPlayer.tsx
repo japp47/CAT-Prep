@@ -22,6 +22,7 @@ import { Checklist, ModelSummary, SummaryPair, WriteCard } from "../../component
 import { RC_CATALOG } from "../../practice/catalog.gen";
 import { rcOfDay } from "../../practice/daily";
 import { fmtSecs, LETTERS, rcError, rcErrorSrc, recordRc, scoreRc } from "../../practice/record";
+import { countSet } from "../../lib/usage";
 import { recordRcSummary, SUMMARY_CHECKS, SUMMARY_SHORT, summaryFor, summaryScore } from "../../practice/summary";
 import { rcStale } from "../../practice/versions";
 import { GENRES, RC_QTYPE, rcVersion, setWords, SUMMARY_MAX_WORDS, words, type RcQuestion, type RcSet, type RcSummary } from "../../practice/types";
@@ -225,7 +226,7 @@ function Attempt({ set, onDone }: { set: RcSet; onDone: (id: string) => void }) 
 }
 
 function Solve({ set, onDone, resume }: { set: RcSet; onDone: (id: string) => void; resume: Resume }) {
-  const { update } = useStore();
+  const { state, update } = useStore();
   const leave = useLeaveConfirmation(true);
   const n = set.questions.length;
   const draftKey = "rc:" + set.id;
@@ -300,6 +301,8 @@ function Solve({ set, onDone, resume }: { set: RcSet; onDone: (id: string) => vo
     submitted.current = true;
     writeDraft(draftKey, null);
     update((st) => recordRc(st, id, set, ans, secs, first, mode, today, unsure.flatMap((u, i) => (u ? [i] : [])), away, lines));
+    // Usage totals (D5): a first try only, since a second is faster and would pull the median down.
+    if (!state.rcAttempts.some((a) => a.set === set.id)) countSet("rc", set.id, rcVersion(set), secs, scoreRc(set, ans).c, n, away);
     setConfirming(false);
     leave.allowNextNavigation(); // the review goes into the address (?review=): not a "leave"
     onDone(id);

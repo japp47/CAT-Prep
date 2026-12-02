@@ -20,9 +20,10 @@ import {
 import { LR_CATALOG } from "../../practice/catalog.gen";
 import type { Content } from "../../practice/content";
 import { recordLr, scoreLr } from "../../practice/lrattempt";
+import { countFeature, countSet } from "../../lib/usage";
 import { arenaResult } from "../../practice/mockreview";
 import { fmtSecs } from "../../practice/record";
-import { isDi, type LrSet } from "../../practice/types";
+import { isDi, lrVersion, type LrSet } from "../../practice/types";
 import NotFound from "../NotFound";
 import { Confirm, PlayerBar, ScoreCard, Timer, useLeaveConfirmation } from "./common";
 import { answered, blankWork, LrSolve, SetText, type LrWork } from "./LrPlayer";
@@ -180,7 +181,7 @@ function Clock({ d, onEnd }: { d: Draft; onEnd: () => void }) {
 }
 
 function Round({ start, c, ended, onAside }: { start: Draft; c: Content; ended: boolean; onAside: () => void }) {
-  const { update } = useStore();
+  const { state, update } = useStore();
   const navigate = useNavigate();
   const leave = useLeaveConfirmation(!ended);
   const [d, setD] = useState(start);
@@ -241,6 +242,11 @@ function Round({ start, c, ended, onAside }: { start: Draft; c: Content; ended: 
       st.arenaRounds.push(round);
       // A round is a DILR section, so it logs a result as a sectional does (D85); a replay of sets tried before does not.
       if (!d.replay) st.mocks.push(arenaResult(round, sets.flatMap((s) => (attempts[s.id] ? [scoreLr(s, d.work[s.id].ans)] : []))));
+    });
+    // Usage totals (D5): the round, and each set tried for the first time (a replay round's sets were tried before).
+    countFeature(d.replay ? "arena:replay" : "arena:round");
+    if (!d.replay) sets.forEach((s) => {
+      if (attempts[s.id] && !state.lrAttempts.some((a) => a.set === s.id)) countSet("lr", s.id, lrVersion(s), setSecs(round, s.id), scoreLr(s, d.work[s.id].ans).c, s.questions.length);
     });
     saveDraft(null);
     leave.allowNextNavigation();

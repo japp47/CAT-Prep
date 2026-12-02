@@ -3,7 +3,7 @@
 How 99ile is built today, and how the Go backend will be added without losing what works.
 Part of specify → plan → analyze → implement (see the table at the top of `docs/feature.md`).
 Decisions are tagged **Decided** (with date) or **Proposed** (needs the owner's yes). Where this file and `docs/plan.md` Part 2 disagree, this file is newer.
-Last updated 21 Oct 2026 (step 3 re-plan).
+Last updated 2 Dec 2026 (asset caching rule, D117; earlier: 21 Oct 2026, step 3 re-plan).
 
 ---
 
@@ -27,7 +27,7 @@ Browser (React 19 SPA, PWA)                       Cloudflare Pages (static, free
 │ pages/  (lazy routes)                     │      │ dist/: index.html, hashed JS, │
 │ components/  kit.tsx, ui/ (shadcn)        │◀─────│ fonts, content chunks, sw.js  │
 │ domain: practice/  planner/  data/        │      │ _headers: CSP self-only,      │
-│ lib/state.ts  (AppState, normalize)       │      │ immutable caching             │
+│ lib/state.ts  (AppState, normalize)       │      │ assets revalidated (D117)     │
 │ lib/store.tsx (useStore, update)          │      └───────────────────────────────┘
 │ localStorage: cat-prep-hub-v3 (+ drafts,  │
 │ prefs)                                    │      GitHub Actions CI: typecheck, test,
@@ -77,6 +77,8 @@ Ids come from `uid()` in `lib/date.ts`: the time in ms plus 4 random base-36 cha
 ### 2.4 Hosting and delivery
 - Cloudflare Pages builds `main`. Security headers and caching in `public/_headers`: CSP is self-only (`connect-src 'self'`), so the future API must be same-origin (section 4).
 - Service worker `pwa/sw.js` caches the shell and content for offline use.
+- **Asset caching rule (D117, 19 Nov 2026).** The SPA fallback (`/* /index.html 200` in `public/_redirects`) answers a missing file with the HTML page and status 200. With `/assets/*` marked immutable for a year, Cloudflare kept that HTML under a real script's name, and every deploy that left an old tab or a module request behind broke the site. So `/assets/*` is `public, max-age=0, must-revalidate` (hashed names still make repeat loads cheap: a 304), the service worker refuses an HTML answer for a `.js`, `.mjs` or `.css` path both when installing and when fetching, and `lib/reload.ts` reloads once a minute at most when a chunk fails after a deploy (`vite:preloadError` and the root error page). In Cloudflare the zone's Browser Cache TTL must be "Respect Existing Headers", or it rewrites `max-age=0` to four hours.
+- **Usage counts (D5, 2 Dec 2026).** `lib/usage.ts` adds up, per day in IST, page names without ids (`pageName`), named features, the first page's referrer host or `?ref=` tag, and timed first tries of library sets; it keeps the queue in localStorage (`cat-prep-usage`) and posts it to `POST /v1/usage` about 90 seconds after the first count and when the tab is hidden (keepalive). Off without the API, in automated browsers and on /admin. The server (`internal/usage`) checks every name against a pattern, keeps batches from the last 7 days and adds them to `usage.counts` and `usage.set_times` (a minute histogram per set version, so medians need no single attempt). No identity, device or address is stored; the address is used only in memory for the rate limit. The module loads after idle, so the first download grows by 0.3 KB.
 - CI (`.github/workflows/ci.yml`) runs on every pull request. The Go server is not in CI yet (`docs/implement.md`, B1).
 
 ---

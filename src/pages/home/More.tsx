@@ -22,29 +22,50 @@ import { TodaysPassage } from "./Passage";
  * the closing line and the wordmark. Loaded after the hero, so none of it is in the first download.
  */
 
-/** True while the element is on screen, so a looping demo only runs when someone can see it. */
+/**
+ * True while the element is on screen, so a looping demo only runs when someone can see it. A sliver counts and the
+ * foot of the screen does not: a tall tile would otherwise have to be a third of the way up before it began, which
+ * read as the demo being broken.
+ */
 function useOnScreen(ref: React.RefObject<HTMLElement | null>): boolean {
   const [on, setOn] = useState(false);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { threshold: 0.3 });
+    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { rootMargin: "0px 0px -12% 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, [ref]);
   return on;
 }
 
-/** Steps through `n` frames every `ms` while on screen; shows the last frame under reduced motion. */
-function useLoop(ref: React.RefObject<HTMLElement | null>, n: number, ms: number): number {
+/** How long the first frame of a demo is held, so it is read before it moves. The rest of the loop is slower. */
+const LEAD_MS = 1500;
+
+/**
+ * Steps through `n` frames while on screen: the first step comes after a short lead-in, then one every `ms`. An
+ * interval alone held the opening frame for a full `ms`, so a demo looked frozen for over two seconds after it was
+ * scrolled to. Shows the last frame under reduced motion. Also hands back whether the tile has ever been reached,
+ * which is what a demo's one-off arrival animation hangs on.
+ */
+function useLoop(ref: React.RefObject<HTMLElement | null>, n: number, ms: number): [number, boolean] {
   const seen = useOnScreen(ref);
   const [i, setI] = useState(() => (calm() ? n - 1 : 0));
+  // Latched, not the live value: scrolling back up past a tile should not play its arrival again.
+  const [arrived, setArrived] = useState(false);
+  useEffect(() => { if (seen) setArrived(true); }, [seen]);
+  // Only the first appearance gets the lead-in; coming back to a loop already under way just carries on.
+  const started = useRef(false);
   useEffect(() => {
     if (!seen || calm()) return;
-    const t = window.setInterval(() => setI((x) => (x + 1) % n), ms);
-    return () => window.clearInterval(t);
+    let t = window.setTimeout(function tick() {
+      setI((x) => (x + 1) % n);
+      t = window.setTimeout(tick, ms);
+    }, started.current ? ms : LEAD_MS);
+    started.current = true;
+    return () => window.clearTimeout(t);
   }, [seen, n, ms]);
-  return i;
+  return [i, arrived];
 }
 
 const TEAMS = ["Aces", "Bulls", "Chargers", "Dynamos"];
@@ -59,7 +80,7 @@ const FLIP: Record<string, string> = { W: "L", L: "W", D: "D" };
 /** A small results grid filling in step by step, as an LR walkthrough does. */
 function GridDemo() {
   const box = useRef<HTMLDivElement>(null);
-  const step = useLoop(box, GRID_STEPS.length, 2600);
+  const [step, arrived] = useLoop(box, GRID_STEPS.length, 2600);
   const cells = new Map<string, [string, boolean]>();
   GRID_STEPS.slice(0, step + 1).forEach((s, k) => s.set.forEach(([a, b, r]) => {
     cells.set(`${a}-${b}`, [r, k === step]);
@@ -68,6 +89,12 @@ function GridDemo() {
   useGsap(box, (gsap, el) => {
     gsap.from(el.querySelectorAll("[data-fresh]"), { opacity: 0, scale: 0.6, duration: 0.45, stagger: 0.08, ease: "back.out(2)" });
   }, [step]);
+  // Arriving at a grid with nothing in it yet read as a demo that had stalled, so the empty grid draws itself in
+  // across the tile: there is motion from the moment it is on screen, and the first line has time to be read.
+  useGsap(box, (gsap, el) => {
+    if (!arrived) return;
+    gsap.from(el.querySelectorAll("th, td > div"), { opacity: 0, scale: 0.8, duration: 0.4, ease: "power2.out", stagger: 0.022 });
+  }, [arrived]);
   return (
     <div ref={box} className="flex flex-col gap-5">
         <p className="min-h-[3.5rem] text-base" aria-live="polite">{GRID_STEPS[step].text}</p>
@@ -107,17 +134,25 @@ const REDO = [
 /** A missed question coming back on days 1, 3 and 7. */
 function RedoDemo() {
   const box = useRef<HTMLDivElement>(null);
-  const step = useLoop(box, REDO.length, 2200);
+  const [step, arrived] = useLoop(box, REDO.length, 2200);
   useGsap(box, (gsap, el) => {
     gsap.from(el.querySelector("[data-now]"), { scale: 0.4, opacity: 0, duration: 0.5, ease: "back.out(2.2)" });
     gsap.from(el.querySelector("[data-say]"), { opacity: 0, y: 6, duration: 0.35 });
   }, [step]);
+  // The line the question travels along draws itself and the days land on it, so the tile is moving on arrival
+  // rather than holding its first frame (see GridDemo).
+  useGsap(box, (gsap, el) => {
+    if (!arrived) return;
+    gsap.from(el.querySelector("[data-rail]"), { scaleX: 0, transformOrigin: "0% 50%", duration: 0.6, ease: "power2.out" });
+    // The step's own ring is left to the per-step animation above, so the two do not fight over one element.
+    gsap.from(el.querySelectorAll("li > span:not([data-now])"), { opacity: 0, y: 8, duration: 0.4, stagger: 0.06, ease: "power2.out" });
+  }, [arrived]);
   return (
     <div ref={box} className="flex flex-col gap-8">
         <p data-say className="min-h-[3.5rem] text-base" aria-live="polite">{REDO[step].text}</p>
         <ol className="relative grid grid-cols-4">
           {/* The line the question travels along. */}
-          <span className="absolute top-6 right-[12.5%] left-[12.5%] h-0.5 bg-secondary" aria-hidden />
+          <span data-rail className="absolute top-6 right-[12.5%] left-[12.5%] h-0.5 bg-secondary" aria-hidden />
           {REDO.map((r, k) => {
             const done = k <= step;
             return (
@@ -490,7 +525,7 @@ function BrowserDrawing() {
   );
 }
 
-const STATUS = { official: ["Official", "success"], expected: ["Expected", "warning"], tip: ["Tip", "secondary"] } as const;
+const STATUS = { official: ["Official", "success"], reported: ["Reported", "warning"], expected: ["Expected", "warning"], tip: ["Tip", "secondary"] } as const;
 
 export function LatestUpdates() {
   const latest = [...UPDATES].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);

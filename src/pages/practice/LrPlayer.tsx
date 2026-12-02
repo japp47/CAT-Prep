@@ -26,6 +26,7 @@ import { LR_CATALOG } from "../../practice/catalog.gen";
 import { lrRight } from "../../practice/lrcheck";
 import { REPLAY_OF_SET } from "../../practice/replay";
 import { LR_SLIP_LABEL, LR_TIME_LABEL, lrError, lrErrorSrc, recordLr, saveLrPostMortem, scoreLr } from "../../practice/lrattempt";
+import { countSet } from "../../lib/usage";
 import { fmtSecs, LETTERS } from "../../practice/record";
 import { isDi, LR_TYPE, lrVersion, type LrDiagram, type LrSet, type LrTable } from "../../practice/types";
 import NotFound from "../NotFound";
@@ -215,7 +216,7 @@ function Attempt({ set, onDone }: { set: LrSet; onDone: (id: string) => void }) 
 }
 
 function Solve({ set, onDone, resume }: { set: LrSet; onDone: (id: string) => void; resume: Resume }) {
-  const { update } = useStore();
+  const { state, update } = useStore();
   const leave = useLeaveConfirmation(true);
   const n = set.questions.length;
   const target = set.minutes * 60;
@@ -260,7 +261,10 @@ function Solve({ set, onDone, resume }: { set: LrSet; onDone: (id: string) => vo
     writeDraft(draftKey, null);
     tickQ();
     const extra = { qs: [...qs.current], calc, away: saved ? resume.away ?? 0 : 0 };
-    update((st) => recordLr(st, id, set, work.ans, (Date.now() - startAt) / 1000, todayIso(), work.unsure.flatMap((u, i) => (u ? [i] : [])), Date.now(), extra));
+    const secs = (Date.now() - startAt) / 1000;
+    update((st) => recordLr(st, id, set, work.ans, secs, todayIso(), work.unsure.flatMap((u, i) => (u ? [i] : [])), Date.now(), extra));
+    // Usage totals (D5): a first try only, since a second is faster and would pull the median down.
+    if (!state.lrAttempts.some((a) => a.set === set.id)) countSet("lr", set.id, lrVersion(set), secs, scoreLr(set, work.ans).c, n, extra.away);
     setConfirming(false);
     leave.allowNextNavigation();
     onDone(id);

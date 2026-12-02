@@ -11,7 +11,7 @@ import { calm, loadGsap } from "../lib/motion";
 import { YearSwitch } from "../components/YearSwitch";
 import { useStore } from "../lib/store";
 import { activityDays } from "../practice/streak";
-import { SECTIONS } from "../sections";
+import { opensIn, SECTION_BY_ID, SECTIONS } from "../sections";
 import { curveColumns, Z99 } from "./home/curve";
 import { Head } from "./home/Head";
 
@@ -129,9 +129,12 @@ const STATUS_LABEL = { live: ["Ready", "highlight"], open: ["Open", "success"], 
 
 /** The three sections as wide rows: the name large, what it covers, and where it stands. */
 function SectionOverview() {
+  // The month Quant opens is read from its own liveSince, so this line cannot outlive it (it said "in January"
+  // whatever the date, and would have been wrong from 1 January).
+  const quant = SECTION_BY_ID.quant;
   return (
     <section aria-labelledby="secs-h" className="flex flex-col gap-10">
-      <Head id="secs-h" lead="Three sections, one plan." rest="VARC and DILR are in the timetable, with practice for both. Quant opens in January." />
+      <Head id="secs-h" lead="Three sections, one plan." rest={`VARC and DILR are in the timetable, with practice for both. Quant opens ${opensIn(quant, todayIso())}.`} />
       <ul className="flex flex-col gap-px overflow-hidden rounded-xl bg-background">
         {SECTIONS.map((sec) => {
           const [label, variant] = STATUS_LABEL[sec.status];
@@ -164,6 +167,10 @@ export default function Home() {
   const road = useRoad();
   const { state } = useStore();
   const isNew = activityDays(state).size === 0;
+  // A student who answered the one-minute setup has asked for a plan of their own, so their day belongs under the
+  // hero even before they have ticked anything: it used to sit at the foot of the page until they did. Skipping the
+  // setup leaves the standard plan, which is not the same as asking for one, so it does not count.
+  const todayFirst = !isNew || (!!state.about.setup && !state.about.setup.skipped);
   const total = CAT_PATTERN.reduce((a, s) => ({ q: a.q + s.questions, m: a.m + s.minutes }), { q: 0, m: 0 });
   const today = <Suspense fallback={<div className="min-h-[32rem]" />}><TodayLine /></Suspense>;
 
@@ -171,13 +178,13 @@ export default function Home() {
     <Page className="max-w-[1440px] gap-24 lg:gap-36">
       <Hero isNew={isNew} />
       <SyncPrompt />
-      {!isNew && today}
+      {todayFirst && today}
       <Suspense fallback={<div className="min-h-[28rem]" />}><Road /></Suspense>
       <Suspense fallback={<div className="min-h-[48rem]" />}><Showcase /></Suspense>
       <Suspense fallback={<div className="min-h-[20rem]" />}><Numbers /></Suspense>
       <SectionOverview />
       <Suspense fallback={null}><ExtensionBand /></Suspense>
-      {isNew && today}
+      {!todayFirst && today}
 
       <div className="grid gap-14 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-16">
         <Suspense fallback={<div className="min-h-[24rem]" />}><LatestUpdates /></Suspense>

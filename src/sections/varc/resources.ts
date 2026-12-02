@@ -14,7 +14,7 @@ export const CATEGORIES: Category[] = [
   { id: "b-si", tab: "practice", n: "Sentence insertion", note: "Recent CAT papers ask which gap a given sentence came from. Older banks ask you to complete the paragraph instead, so use questions from 2022 on." },
   { id: "b-cr", tab: "practice", n: "Critical reasoning", note: "CAT no longer asks it, but XAT does. LSAT logical reasoning is the hardest standard practice." },
   { id: "banks", tab: "practice", n: "Mixed question banks", note: "All VA types in one place, for mixed drills once each type feels familiar." },
-  { id: "pyq", tab: "practice", n: "CAT past papers", note: "CAT 2026 papers appear on these sites after the exam on 29 Nov 2026. Add them to your real-paper set." },
+  { id: "pyq", tab: "practice", n: "CAT past papers", note: "Memory-based CAT 2026 papers are up; exact ones follow the response sheets in December 2026. Keep them for your mock phase." },
   { id: "hard", tab: "practice", n: "Harder practice", note: "For the Apply phase from June 2027, once CAT-level RCs feel manageable. XAT verbal is denser than CAT, and LSAT RC is the hardest standard RC there is." },
   { id: "mocks", tab: "practice", n: "Mock tests", note: "You need these from August 2027. Before that, timed past papers do the same job. Pick one series with a large test pool." },
   { id: "curators", tab: "read", n: "Curated reading", note: "Sites that pick good long reads for you, so you spend the time reading instead of searching." },
@@ -131,7 +131,7 @@ r("aeon-family", "aeon", "Runs in the Family", ggl('site:aeon.co "Runs in the Fa
 r("aeon-numeracy", "aeon", "How Natural is Numeracy?", ggl('site:aeon.co "How Natural is Numeracy" Philip Ball'), "Essay. Philip Ball", "Cognition and culture.", "good", { find: 1 });
 r("aeon-disgust", "aeon", "Disgust Made us Human", ggl('site:aeon.co "Disgust Made us Human" Kathleen McAuliffe'), "Essay. Kathleen McAuliffe", "Evolutionary psychology and morality.", "good", { find: 1 });
 r("tetw", "aeon", "Best Aeon essays for the CAT", "https://tetw.org/Aeon", "Reading list", "A curated list by The Electric Typewriter.", "good");
-r("c360-aeon", "aeon", "Aeon essays for CAT 2026, by category", "https://www.careers360.com/mba/articles/aeon-essays-for-cat-2026-complete-reading-list-varc", "Reading list", "A category-wise list from Careers360.", "good");
+r("c360-aeon", "aeon", "Aeon essays for CAT, by category", "https://www.careers360.com/mba/articles/aeon-essays-for-cat-2026-complete-reading-list-varc", "Reading list", "A category-wise list from Careers360.", "good");
 
 r("lit-list", "lit", "The ultimate reading list, by a XAT 99.73 percentile scorer", L.readList, "Article, InsideIIM", "Prep books, novels, non-fiction and magazines in one list.", "good");
 r("lit-hbb", "lit", "36 must-read fiction books for CAT", "https://mba.hitbullseye.com/CAT/Fiction-Books-CAT.php", "List, Hitbullseye", "A longer fiction list.", "opt");
@@ -174,7 +174,7 @@ r("tp-insideiim", "toppers", "How to crack VARC, tips by a CAT topper", "https:/
 r("tp-mbau", "toppers", "MBAUniverse CAT toppers", "https://www.mbauniverse.com/cat/topper", "Interviews", "50 topper strategies with a VARC table.", "good");
 r("tp-iquanta25", "toppers", "iQuanta CAT 2025 analysis", "https://www.iquanta.in/blog/?p=81036", "Slot analysis", "RC topics and VA mix for all three 2025 slots.", "good");
 r("tp-ims", "toppers", "IMS CAT 2025 analysis on Shiksha", "https://www.shiksha.com/mba/articles/ims-cat-2025-paper-analysis-slot-1-2-and-3-dilr-varc-qa-blogId-214850", "Slot analysis", "Passage-level difficulty ratings for every slot.", "good");
-r("tp-analysis", "toppers", "MBAUniverse CAT analysis", "https://www.mbauniverse.com/cat/analysis", "Slot analysis", "Updated after each CAT, including CAT 2026 from 29 Nov 2026.", "good");
+r("tp-analysis", "toppers", "MBAUniverse CAT analysis", "https://www.mbauniverse.com/cat/analysis", "Slot analysis", "Slot-by-slot analysis after each CAT, CAT 2026 included.", "good");
 r("tp-c360", "toppers", "CAT VARC strategy for a 40+ score", "https://bschool.careers360.com/articles/cat-2026-varc-strategy-40-plus-score-99-percentile", "Article", "A VARC strategy aimed at 99 percentile.", "opt");
 r("tp-catmock", "toppers", "Where CAT RC passages actually come from", "https://www.catmock.com/blog/where-do-cat-rc-passages-actually-come-from/", "Article", "A second view on passage sources.", "opt");
 
