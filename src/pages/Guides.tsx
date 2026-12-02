@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Page, PageHeader } from "../components/kit";
 import { GUIDES, REVIEWED, type Guide } from "../data/guides";
-import { diffDays, mediumDate, todayIso } from "../lib/date";
+import { mediumDate } from "../lib/date";
 import { setDescription } from "../lib/meta";
 import { useGsap } from "../lib/motion";
 import { guideDescription } from "../lib/seo";
@@ -17,35 +17,23 @@ import NotFound from "./NotFound";
 
 const ORDER: Guide["tag"][] = ["Start", "Strategy", "Mocks", "Life", "Admissions"];
 const KIND: Record<Guide["tag"], string> = { Start: "Start", Strategy: "Strategy and the exam", Mocks: "Mocks", Life: "Life around preparation", Admissions: "After the score" };
-/** The guide for the weeks before CAT 2026, featured until the exam is over. */
-const CAT26 = { id: "last-25-days", exam: "2026-11-29" };
 
 export function GuideList() {
-  const today = todayIso();
   const start = GUIDES.find((g) => g.tag === "Start")!;
-  const timely = today <= CAT26.exam ? GUIDES.find((g) => g.id === CAT26.id) : undefined;
-  const rest = GUIDES.filter((g) => g !== start && g !== timely);
+  const rest = GUIDES.filter((g) => g !== start);
   const box = useRef<HTMLDivElement>(null);
   useGsap(box, (gsap) => { gsap.from("[data-feature]", { y: 14, opacity: 0, duration: 0.5, stagger: 0.08, ease: "power3.out", clearProps: "all" }); }, []);
   return (
     <Page>
       <PageHeader title="Guides">Short, practical reads on planning, mocks, staying consistent and what happens after the score. Checked {mediumDate(REVIEWED)}.</PageHeader>
 
-      <div ref={box} className={cn("grid gap-4", timely && "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]")}>
+      <div ref={box} className="grid gap-4">
         <Link data-feature to={"/guides/" + start.id} className="group flex flex-col gap-4 rounded-2xl bg-card p-6 transition-colors hover:bg-accent sm:p-9">
           <span className="text-sm font-medium text-muted-foreground">Start here, {start.minutes} min read</span>
           <h2 className="font-serif text-title leading-tight font-semibold text-balance group-hover:text-primary">{start.title}</h2>
           <p className="measure text-read text-foreground/85">{start.summary}</p>
           <span className="mt-auto text-base font-semibold text-primary underline-offset-4 group-hover:underline">Read the guide</span>
         </Link>
-        {timely && (
-          <Link data-feature to={"/guides/" + timely.id} className="group flex flex-col gap-3 rounded-2xl bg-highlight-soft p-6 transition-colors hover:bg-highlight/40 sm:p-8">
-            <span className="text-sm font-semibold">Sitting CAT 2026? {diffDays(today, CAT26.exam)} days to go</span>
-            <h2 className="font-serif text-heading leading-snug font-semibold text-balance">{timely.title}</h2>
-            <p className="text-base text-foreground/85">{timely.summary}</p>
-            <span className="mt-auto text-base font-semibold">{timely.minutes} min read</span>
-          </Link>
-        )}
       </div>
 
       {ORDER.filter((t) => t !== "Start" && rest.some((g) => g.tag === t)).map((t) => (
@@ -108,7 +96,6 @@ export function GuidePage() {
   }, [guide]);
   if (i < 0) return <NotFound />;
   const g = GUIDES[i], next = GUIDES[(i + 1) % GUIDES.length];
-  const soon = g.id === CAT26.id && todayIso() <= CAT26.exam ? diffDays(todayIso(), CAT26.exam) : null;
   return (
     <Page>
       {/* How far through the guide: a thin line under the header that fills as the student reads. */}
@@ -116,7 +103,7 @@ export function GuidePage() {
         <div className="h-full origin-left rounded-full bg-primary" style={{ transform: `scaleX(${read.done})` }} />
       </div>
       <PageHeader title={<span className="font-serif text-balance">{g.title}</span>} back={{ to: "/guides", label: "All guides" }}>
-        <span className="block text-sm text-muted-foreground">{KIND[g.tag]}, {g.minutes} min read{soon !== null ? `, ${soon} days to CAT 2026` : ""}</span>{g.summary}
+        <span className="block text-sm text-muted-foreground">{KIND[g.tag]}, {g.minutes} min read</span>{g.summary}
       </PageHeader>
       <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_17rem]">
         <article ref={article} className="flex flex-col gap-10 rounded-2xl bg-card px-5 py-7 sm:px-10 sm:py-10">

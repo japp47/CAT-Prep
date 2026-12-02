@@ -2,7 +2,7 @@
 
 Checks that the spec (`docs/feature.md`), the plan (`docs/plan.md`, `docs/architecture.md`) and the code agree, before the next step is built.
 Redo this check at the start of each step; add findings at the top of section 3 with the date.
-Last updated 19 Nov 2026 (step 4b planned: first paint D115, a plan that fits you D116; the extension's side panel, D110; article practice page layout; admin responsive layout; DI research and plan, F90 to F96; older sections kept below).
+Last updated 2 Dec 2026 (after CAT 2026: A194 to A206, D117 to D120; D5 decided and built). Before that, 19 Nov 2026 (step 4b planned: first paint D115, a plan that fits you D116; the extension's side panel, D110; article practice page layout; admin responsive layout; DI research and plan, F90 to F96; older sections kept below).
 
 ---
 
@@ -76,6 +76,34 @@ The research is a product review (sections 1 to 8), a backend plan, and a note o
 Thinking practice (Arcade, Manager Lab, DILR and Quant ideas), community, and reminders. **Adopted** as F56 to F78 with these changes: CAT Coach first, nothing moves DILR or Quant; the Arcade is one daily puzzle in four DILR-like kinds, generated and proved unique by code; Manager Lab becomes the manager track after CAT 2027, in two seasons (getting in, then ready for the MBA), with PI, GD and MBA-ready basics added; community starts from discussions under our own questions with a spoiler gate, then the doubt forum, then private groups, public communities last; reminders go to the inbox first and web push only where it works. **Not adopted:** Sudoku and chess, direct messages, a social feed, image uploads at first, public communities at launch, more than one reminder a day.
 
 ## 3. Consistency check: spec vs plan vs code
+
+### 2 Dec 2026, after CAT 2026: stale pages, the re-plan and the USP (D117 to D120; research `reports/After CAT 2026 what 99ile builds.md`)
+
+CAT 2026 was held on 29 November. The site, the plan and the docs still spoke as if it were ahead. Facts as of 2 Dec 2026: 68 questions (VARC 24, DILR 22, QA 22), 40 minutes a section; reported, not yet official: odd-sentence-out dropped and a three-question vocabulary cloze added, five DILR sets a slot, about 61% of QA arithmetic and algebra; response sheets reported for 3–4 Dec, objections around 8 Dec, results by the first week of January 2027; CAT 2027 expected on 28 Nov 2027.
+
+| # | Finding | Impact | Fix (where) |
+|---|---|---|---|
+| A194 | Updates counted down to CAT 2026 and had only Official, Expected and Tip; news and coaching reports had to be called one or the other | After an exam most news is reported, not official; calling it official misleads, calling it expected undersells it | A "Reported" status and a moved `CHECKED` date; the exam-week items replaced by four for CAT 2027 starters (F104, **built** on `chore/after-cat-2026`) |
+| A195 | CAT 2024 Slot 3 and CAT 2025 had no paper link: Bodhee Prep, our PDF source, never published them | The plan's "real paper" task pointed nowhere for the four newest papers | 2IIM's section pages (VARC, DILR), all 12 checked on 2 Dec; `sectionPage` in `data/papers.ts` and a test that every paper before 2026 has a PDF or a page |
+| A196 | Guides featured "Sitting CAT 2026?" with a countdown, and the last-25-days guide named the 2026 dates | A guide for this year's takers, against the audience rule, and dead the day after the exam | Feature removed; the guide is year-free with relative weeks. `seo.ts` still keeps it unlisted (`NOT_LISTED`); list it with the SEO step |
+| A197 | `resources.ts` notes said the 2026 papers and analysis were "coming" | Stale the week of the exam | Notes rewritten: memory-based papers are up, exact ones follow the response sheets |
+| A198 | On 19 Nov 2026 production broke after a deploy: scripts came back as HTML. The SPA fallback answers a missing file with `index.html` and 200, and `/assets/*` was immutable for a year, so Cloudflare cached the HTML under real script names for module requests | Every student with an old tab or service worker saw a broken site, and a reload did not help | D117; fixed in `cd2dc5e`. `docs/architecture.md` still said "immutable caching": corrected |
+| A199 | Cloudflare's Browser Cache TTL rewrites `max-age=0` to 14400 | Browsers may still hold an old answer for four hours | Owner action: set Browser Cache TTL to "Respect Existing Headers" in the Cloudflare zone |
+| A200 | The cloze and the end of odd-sentence-out are reported by coaching analyses, not confirmed; the plan's VARC extra `x-tita` is an odd-sentence-out drill and `DAILY_MIX` gives odd-sentence-out a share | Building on a report could teach the wrong format for a year | F106 and the mix change wait for the response sheets; F105 logs each change with its source |
+| A201 | Exam-day voices (through reporters; Reddit, X, YouTube and Instagram could not be read) were about Quant, and Quant is not live | The biggest gap for CAT 2027 starters is the section we lack | Quant from the basics first in step 5: arithmetic, then algebra; a 45-minute weekday track |
+| A202 | Every coaching brand now says "AI", and two startups (LuminaPrep, Optima Learn) offer free AI plans | "Free" and "AI" no longer set 99ile apart | The USP is **proven, not asserted**: the deciding line (F103), measured times (F109), dated pattern changes (F105), outcomes with failures |
+| A203 | The repeater diagnostic (F82 part 2) was in March; repeaters decide at results | Repeaters start elsewhere in January | The last-attempt on-ramp (F107) moves to results week |
+| A204 | SEO and the share card were in May–June 2027; coaching sites already publish "CAT 2027 study plan" and "preparing while working" pages | Starters searching now find only coaching pages | Both move to December–January (plan step 4n) |
+| A205 | Rated by the clock (F109) and the shared article cache (F108) need aggregate counts; D5 was still open | Two of the USP's features could not start | **D5 decided and the counter built, 2 Dec 2026.** Set times are first tries only (a second try is faster) and a median shows from 20 tries; the public side is F109's own step |
+| A206 | `CLAUDE.md` said "VARC is live; DILR and Quant are coming" | Wrong for anyone starting a session | Corrected: DILR is live, Quant from January 2027 |
+
+**D117.** While the SPA fallback answers missing files with HTML and status 200, no asset gets a long or immutable cache: `/assets/*` is `max-age=0, must-revalidate`, the service worker refuses HTML for a script or style path, and a failed chunk after a deploy reloads the page at most once a minute. Revisit only if the fallback stops answering asset paths.
+
+**D118.** An update carries one of four statuses: Official (the IIM's or exam body's own words), Reported (news or coaching reports), Expected (our reading of past years) or Tip. `CHECKED` moves on every check, and a reported item becomes official only when the official source says so.
+
+**D119.** Beyond CAT, the order is CLAT first (closest pattern, reading-heavy, 92,344 registered), campus placement aptitude as the bet on scale, and a cheap CSAT probe through the extension. XAT, SNAP and NMAT are no longer first. WAT and PI stay in the manager track (step 10). The figures come from Careers360 and PW, not the CLAT Consortium; check them before building.
+
+**D120.** Nothing is built or posted for students who have just sat a CAT: no score calculator, answer-key tool or expected-percentile page. Facts and pattern changes are written for the next year's students.
 
 ### 19 Nov 2026, step 4b planned: a plan that fits you (D116; `docs/design/personal-plan.md`, research `docs/research/personal-plan.md`)
 
@@ -553,7 +581,7 @@ The owner shared two reviews written by another assistant: one of the GitHub cod
 | D2 | Domain logic stays in TypeScript; the server only stores, syncs and re-scores the leaderboard? | **Decided 21 Oct 2026:** yes |
 | D3 | Content hash on attempts (F46) instead of question tables? | **Decided 21 Oct 2026:** yes |
 | D4 | "Not sure" flag (F45): build in 2g, or leave for later? | **Built 21 Oct 2026** with the owner's go-ahead for 2g; on by default, can be hidden in Settings |
-| D5 | Usage counts: none, Cloudflare Web Analytics (cookieless, needs a CSP change), or our own counter on the API after B2 | Our own counter after B2: page and feature names only, no ids |
+| D5 | Usage counts: none, Cloudflare Web Analytics (cookieless, needs a CSP change), or our own counter on the API after B2 | **Decided 2 Dec 2026 by the owner: our own counter.** Built the same day (`lib/usage.ts`, `server/internal/usage`, migration 00020, the admin Usage tab); written up below |
 | D6 | Mock wizard: also for full mocks with DILR and Quant before those sections ship? | **Decided 21 Oct 2026:** VARC only for now; a full mock is reviewed by its VARC part, and the screen says so. DILR and Quant reviews ship with those sections |
 | D7 | Weekly review day: Sunday, or the student's chosen day? | Sunday by default, changeable in Settings later |
 | D8 | Sync order: the server's `rev` with compare-and-set on `baseRev`, device clocks only a tiebreak? | **Accepted 21 Oct 2026** ("let's proceed"). Phone clocks are often wrong; Replicache works this way; it costs one `WHERE rev = $base` |
@@ -638,6 +666,16 @@ The owner shared two reviews written by another assistant: one of the GitHub cod
 | D57 | Today, after a review of the first build (owner, 30 Oct 2026: "the must-do part can be better") | **Decided 30 Oct 2026:** (1) **Plan blocks tick themselves from work done on this site** (`planner/auto.ts`, run app-wide by `AutoTicker`): an RC block from RC sets that day (as many as its name asks for), VA and critical reasoning blocks from those drills, the LR block from LR sets, a drill block from that drill, a retake from a retaken set or LR redo answers. The day remembers each auto tick (`DayRec.auto`, merged as a union in sync), so a block the student unticks stays unticked. Without this the ring, streak and week said "nothing done" on days of real work. (2) **"Must-do resources" becomes "Set up your prep"**: the one-time jobs of the current phase from both sections (`SectionDef.setup`: the official site, a course, a book, a reading list; mock series from the Mock phase), each with a tick shared with the Learn tabs, a count and a bar; folded to one line when all are done. Daily question banks leave it: they are already inside the blocks. (3) **"Day done" lists each block with its on-site score**, one optional extra ("If you have time") from the next-step rules, and tomorrow's first block |
 | D38 | Whose sets can go on the site? | **Decided 24 Oct 2026:** only original sets or sets used with the writer's permission (`source` in every set). CAT papers and coaching sets are linked, never copied, as for RC and VA |
 | Older | Cloud Run needs a card; AI limits; who checks DILR and Quant keys; leaderboard nicknames | As in `docs/plan.md` |
+
+**D5 in full (2 Dec 2026). Decided the same day: our own counter, as recommended, and built.** Rated by the clock (F109), the shared article cache (F108), the outcomes page and the metrics in the research (weekly active planners, D30 retention, fix-hold rate, referrers) all need counts. Three options:
+
+| Option | What it records | Cost | Against |
+|---|---|---|---|
+| None | Nothing | None | F108's counts, F109 and every metric stay impossible; the USP rests on claims again |
+| Cloudflare Web Analytics | Page views and referrers, cookieless | A CSP change (`script-src` and `connect-src` for Cloudflare's beacon); no code | Pages only: no sets, no times, no plan days. A beacon blocked by our CSP showed in the console on 19 Nov, so Web Analytics may already be switched on in Cloudflare and failing; worth checking either way |
+| **Our own counter (recommended)** | Daily totals per page, per feature and per set version (attempts, median time, accuracy), and the referrer's host; no ids, no IP addresses kept, no per-student rows | A small `POST /v1/count` batched from the client, a daily totals table, a minimum count before any number is shown publicly | A day or two of work; counts from students offline wait for the next sync |
+
+The recommendation keeps the promise on the privacy page (no tracking of a person), needs no CSP change, and is the only option that can power F109. Weekly active planners and retention would come from sync identities already on the server, as totals only.
 
 ---
 

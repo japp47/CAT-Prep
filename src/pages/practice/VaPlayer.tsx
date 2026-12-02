@@ -16,6 +16,7 @@ import { LETTERS, recordVa, vaError, vaErrorSrc } from "../../practice/record";
 import { answerLabel, cleanAnswer, customDrill, parseKey, scoreItem, sentenceAt, sumAt, VA_KIND, type VaItem, type VaKind } from "../../practice/va/build";
 import { paraText, type VaPara } from "../../practice/types";
 import { BreakNote, Choice, ChoiceGroup, ComeBack, Confirm, ElapsedTimer, TimeUp, ErrorCause, NotSure, PaletteCell, PlayerBar, ReportLink, ResumeNote, type Resume, ReviewChoice, ScoreCard, timeShown, useLeaveConfirmation, useShownAttempt, useStartQuestion } from "./common";
+import { countFeature } from "../../lib/usage";
 
 const SECS_PER_ITEM = 90;
 
@@ -125,6 +126,7 @@ function DrillSolve({ items, mode, draftKey, onDone, resume }: { items: VaItem[]
     submitted.current = true;
     writeDraft(draftKey, null);
     update((st) => recordVa(st, id, items, answers, (Date.now() - startAt) / 1000, mode, todayIso(), unsure, away));
+    countFeature("va:run");
     setConfirming(false);
     leave.allowNextNavigation(); // the review goes into the address (?review=): not a "leave"
     onDone(id);

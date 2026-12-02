@@ -85,3 +85,13 @@ export interface AiPanel {
   days: { day: string; model: string; answered: number; refused: number; limited: number; failed: number; tokens: number }[];
 }
 export const aiPanel = () => api<AiPanel>("/admin/ai");
+
+/** Usage totals (D5): counts only, never who did what. GET /v1/admin/usage?days=N. */
+export interface UsageNamed { name: string; n: number }
+export interface UsageReport {
+  days: number; from: string; minAttempts: number;
+  daily: { day: string; pages: number; features: number }[];
+  pages: UsageNamed[]; features: UsageNamed[]; refs: UsageNamed[];
+  sets: { id: string; version: string; attempts: number; medianMinutes: number | null; accuracy: number | null }[];
+}
+export const usageReport = (days: number) => api<UsageReport>("/admin/usage?days=" + days);

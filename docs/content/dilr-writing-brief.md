@@ -2,6 +2,8 @@
 
 For the owner, writing sets in parallel with the build. It says which sets the library needs next, what makes a set CAT level, and how to send it. Grounded in `docs/research/di.md` (what CAT 2021 to 2025 asked), `docs/research/lr.md`, the library as it stands, and the rules that came out of the first DI sets (D79). Send sets in any form; they are turned into the JSON format (`docs/content/lr-format.md`), checked by code, and solved by two independent agents before they go live.
 
+> **2 Dec 2026.** The counts below are from 4 Nov; DI has grown since (`docs/plan.md`, step 4d). CAT 2026 had five sets a slot (three of 4 questions, two of 5). Sets reported from Slot 1 (Apti4All): consultants across departments (DI), averages (DI), an odd–even pebbles game, a network diagram (all TITA) and milk distribution across four towns; other slots had an airlines network and a tournament. Analyses rated the same sets anywhere from Easy to Difficult. Next to write: four original sets in these shapes (network, tournament, pebble game, distribution with missing data) for the five-set scan (F110). Never CAT's own text.
+
 ## 1. What the library has, and what it needs
 
 | Type | Sets now | CAT 2023–25 | Write next |

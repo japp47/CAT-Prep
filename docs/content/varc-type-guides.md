@@ -178,6 +178,8 @@ Which of the following can best be inferred from the passage?
 
 ## 5. Odd sentence out (TITA)
 
+> **2 Dec 2026.** Coaching analyses report that CAT 2026 dropped odd sentence out and brought back a three-question vocabulary cloze (Apti4All, Career Launcher, Careers360). Not confirmed until the response sheets (reported for 3–4 Dec). Keep this guide until then; if confirmed, mark it as an older pattern and move it out of the daily mix (F105, F106 in `docs/feature.md`).
+
 **What it is.** Five sentences: four form a coherent paragraph and one does not belong. Type its number. There is no negative marking.
 
 **Method**

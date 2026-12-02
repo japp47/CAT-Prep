@@ -102,8 +102,21 @@ function usePreload() {
   }, []);
 }
 
+/**
+ * Counts each page opened (D5, `lib/usage.ts`): totals per day, no ids. The module loads on the first page change
+ * after idle, so it never joins the first download.
+ */
+function usePageCount() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (!API_ENABLED) return;
+    return whenIdle(() => { void import("./lib/usage").then((m) => m.countPage(pathname)); }, 1000);
+  }, [pathname]);
+}
+
 function App() {
   usePreload();
+  usePageCount();
   return (
     <>
       <Title />

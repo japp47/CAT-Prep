@@ -9,6 +9,7 @@ import { useStore } from "../lib/store";
 import { fitPlan, TIME_BY_WORK, WD_CHOICES, WE_CHOICES, why, type Answers, type Stand, type Work } from "../planner/fit";
 import { LIVE_SECTIONS, SECTION_BY_ID } from "../sections";
 import type { SectionId } from "../sections/types";
+import { countFeature } from "../lib/usage";
 
 const LIVE = LIVE_SECTIONS.map((s) => s.id);
 const short = (id: SectionId) => SECTION_BY_ID[id].short;
@@ -51,10 +52,12 @@ export default function Setup() {
       if (ans.weak) st.about.weak = ans.weak; else delete st.about.weak;
       st.about.setup = { at: todayIso() };
     });
+    countFeature("setup:done");
     nav(plan.first.kind === "today" ? "/today" : plan.first.to);
   };
   const skip = () => {
     update((st) => { if (!st.about.setup) st.about.setup = { at: todayIso(), skipped: true }; });
+    countFeature("setup:skip");
     nav("/today");
   };
 

@@ -39,3 +39,16 @@ const BY_NAME = new Map(PAPER_PDFS.map(([n, u]) => [n.toLowerCase(), u]));
 
 /** The PDF for a paper named like "CAT 2019 Slot 1", if there is one. */
 export const paperPdf = (name: string) => BY_NAME.get(name.trim().toLowerCase());
+
+/**
+ * Papers with no free full PDF yet: 2IIM's free pages, one per section, with the questions and solutions (all twelve
+ * checked on 2 Dec 2026). CAT 2026 joins when exact papers are out after the response sheets.
+ */
+export const SECTION_PAGES_LIST = "https://iim-cat-questions-answers.2iim.com/";
+const BY_SECTION = new Set(["cat 2024 slot 3", "cat 2025 slot 1", "cat 2025 slot 2", "cat 2025 slot 3"]);
+export function sectionPage(name: string, sec: "VARC" | "DILR" | "Quant"): string | undefined {
+  const n = name.trim().toLowerCase();
+  if (!BY_SECTION.has(n)) return undefined;
+  const [, year, slot] = /^cat (\d{4}) slot (\d)$/.exec(n)!;
+  return `https://online.2iim.com/CAT-question-paper/CAT-${year}-Question-Paper-Slot-${slot}-${sec}/`;
+}

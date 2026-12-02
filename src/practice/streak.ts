@@ -12,6 +12,16 @@ export function activityDays(st: AppState): Set<string> {
   return s;
 }
 
+/**
+ * Whether the student has a plan of their own: they have studied, or they answered the one-minute setup (F82). It
+ * decides what only makes sense once there is something personal to show, so the home page puts Today under the hero
+ * and the landing bar carries a Today link. Skipping the setup leaves the standard plan, which is not the same as
+ * asking for one, so it does not count.
+ */
+export function hasOwnPlan(st: AppState): boolean {
+  return activityDays(st).size > 0 || (!!st.about.setup && !st.about.setup.skipped);
+}
+
 export interface Streak { days: number; activeToday: boolean; shieldsLeft: number; shielded: string[] }
 
 /**

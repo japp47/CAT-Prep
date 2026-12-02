@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { PAPER_PDFS, PAPERS_PAGE } from "../../data/papers";
+import { PAPER_PDFS, PAPERS_PAGE, SECTION_PAGES_LIST } from "../../data/papers";
 import { uid } from "../../lib/date";
 import { useStore } from "../../lib/store";
 import { LinkButton, Section, TextLink } from "../../components/kit";
@@ -89,7 +89,7 @@ export default function VarcPractice({ t }: { t: VarcToday }) {
             <p>Turn an essay or editorial you are reading into a CAT-style RC set, checked by a second AI. Paste it, or upload a .txt or .pdf; on a computer, the <TextLink to="/extension">Chrome extension</TextLink> makes it beside the article you are reading.{state.articles.length ? ` You have made ${state.articles.length}.` : ""}</p>
           </Row>
           <PaperRow>
-            <p>Full past papers with all three sections: {PAPER_PDFS.length} PDFs, 2017 to 2024 by slot and 1991 to 2008. Sit one whole as a mock, or the VARC section in 40 minutes. Papers up to 2020 come with solutions, later ones with answer keys. From <TextLink to={PAPERS_PAGE}>Bodhee Prep</TextLink>.</p>
+            <p>Full past papers with all three sections: {PAPER_PDFS.length} PDFs, 2017 to 2024 by slot and 1991 to 2008. Sit one whole as a mock, or the VARC section in 40 minutes. Papers up to 2020 come with solutions, later ones with answer keys. From <TextLink to={PAPERS_PAGE}>Bodhee Prep</TextLink>. CAT 2024 Slot 3 and CAT 2025 are free <TextLink to={SECTION_PAGES_LIST}>on 2IIM</TextLink>, section by section with solutions.</p>
           </PaperRow>
           <Row title="Reading speed test" action={<LinkButton to="/practice/speed" variant="secondary">Take the test</LinkButton>}>
             <p>One timed passage, then two recall questions. CAT needs about 200 words a minute. Your best: <b className="font-semibold text-foreground">{best ? best + " wpm" : "not tested yet"}</b>.</p>

@@ -2,7 +2,7 @@
 
 Branch-by-branch work for the features in `docs/feature.md`, in the order of `docs/plan.md`.
 Each entry is small enough for one pull request. The owner commits and pushes; each entry gives the branch and the commit message.
-Last updated 24 Oct 2026 (content, sidebar navigation and You page updates; step 3 re-planned).
+Last updated 2 Dec 2026 (4n-1, after CAT 2026). Before that, 24 Oct 2026 (content, sidebar navigation and You page updates; step 3 re-planned).
 
 **Every branch, before it is called done:**
 - `npm run typecheck`, `npm test`, `npm run build`, `npm run size` (and `npm run catalog` after content changes).
@@ -375,6 +375,30 @@ Full entries are written here when a step comes within two steps of being built:
 
 ### 4a. Logical reasoning first (D37)
 **4a.1 LR set format and content, built 24 Oct 2026** on `feat/lr-sets`: `LrSet` and `LR_TYPE` in `practice/types.ts`; `content/lr/<type>.json` (one file per type) joined in `practice/lr/index.ts`; `loadLrFile` in `bank.ts`; `Need.lr` and `Content.lrSets` in `content.ts`; `LR_CATALOG` and `LR_FILE` from `npm run catalog`; `titaMatches` and `lrRight` in `practice/lrcheck.ts`. Tests: every set's shape and answers (`content.test.ts`), file and catalog agreement, the import guard, typed-answer matching. One original example set (`arr-round-table`).
+
+### 4n-2. Usage counts (feature F49, D5), built 2 Dec 2026
+`feat/usage-counts` (or with `chore/after-cat-2026`) · `feat: count how the site is used as daily totals with no ids, and show them on the admin page`
+Why: the owner decided D5; F108, F109 and every metric in the research need counts (A205).
+Data: migration `00020_usage.sql`: schema `usage`, `usage.counts` (day, kind, name, n) and `usage.set_times` (day, set, version, minute, attempts, correct, questions); cat_app may select, insert and update, cat_readonly select. Nothing in the browser's progress changes.
+Files: `server/internal/usage/usage.go` (`POST /v1/usage`, `Clean`, `Postgres`), `report.go` (`GET /v1/admin/usage`, `Median`), `server/cmd/api/main.go` (routes); `src/lib/usage.ts` (queue, `pageName`, `refName`, `countPage`, `countFeature`, `countSet`), `src/App.tsx` (`usePageCount`, after idle), RC, LR, Arena, VA and CR players and `pages/Setup.tsx` (counts), `src/lib/admin.ts` and `src/pages/admin/UsageView.tsx` (the Usage tab), `src/pages/Privacy.tsx` (a section on counting).
+Tests: `server/internal/usage/usage_test.go` (cleaning, caps, IST days, median, handler and limit), `server/cmd/api/v1_usage_int_test.go` (two batches add up; no column could hold a sender), `src/lib/usage.test.ts` (page and referrer names, merging, fresh days).
+Done when: the checks pass; a browser on the dev server sends a batch on leaving and `usage.counts` holds page names without ids (done 2 Dec 2026, headless Chrome without the automation flag); the admin Usage tab reads at 390 and 1440 in both themes (with mocked answers).
+**Deploy:** run `cd server && make migrate-prod` before merging: the API's readiness check wants this build's schema (version 20), so Render keeps the old API until the database has it. If the site goes out first, `/v1/usage` simply fails and browsers keep their counts for up to a week. Grant nothing new: staff with `stats.read` see the tab.
+
+### 4n-1. After CAT 2026: news, papers and guides brought up to date (feature F104, D118, D120), built 2 Dec 2026
+`chore/after-cat-2026` · `chore: bring CAT news, papers and guides up to date after CAT 2026, and re-plan December to June`
+Why: on 2 Dec the site still counted down to CAT 2026, and the four newest papers had no link (A194 to A197).
+Data: none. `Update.status` gains `"reported"` (content type only, nothing stored).
+Files:
+- `src/data/updates.ts`: `CHECKED` 2 Dec, the `reported` status, the exam-week items replaced by four for CAT 2027 starters; SNAP and XAT checked on their official sites.
+- `src/pages/Updates.tsx`, `src/pages/home/More.tsx`: the Reported label and ", reported" on the date line.
+- `src/data/guides.ts`, `src/pages/Guides.tsx`: the last-25-days guide year-free; the CAT 2026 feature and countdown removed.
+- `src/data/papers.ts` (`sectionPage`, `SECTION_PAGES_LIST`), `src/sections/varc/plan.ts`, `src/sections/dilr/plan.ts`, `src/pages/practice/VarcPractice.tsx`, `src/pages/practice/DilrPractice.tsx`: CAT 2024 Slot 3 and CAT 2025 link 2IIM's section pages.
+- `src/sections/varc/resources.ts`: notes that said the 2026 papers were coming.
+- Docs: `feature.md` (F104 to F111), `plan.md` (step 4n), `analyze.md` (A194 to A206, D117 to D120, D5 written up), `architecture.md` (asset caching rule), `content/varc-type-guides.md`, `content/dilr-writing-brief.md`.
+Tests: `src/data/papers.test.ts` (section page links; every paper before 2026 has a PDF or a page).
+Done when: no page counts down to a past exam; the checks pass. **By hand:** `/updates` shows "Reported" on the three CAT 2026 items; `/guides` has no countdown; a plan paper task on CAT 2024 Slot 3 or a CAT 2025 slot links the 2IIM section page.
+**Next in 4n:** re-check iimcat.ac.in when the response sheets are out; then F106 and F105 if the cloze is confirmed; D5.
 
 ### 4b-1. A first paint without the script (feature F97, D115), built 19 Nov 2026 (main script 128.5 KB; first contentful paint 1.8 s on the slow phone; `src/lib/firstpaint.test.ts`)
 `feat/first-paint` · `feat: paint the site's frame before any script runs and take the plan and content catalog out of the first download`

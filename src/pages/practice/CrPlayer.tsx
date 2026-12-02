@@ -14,6 +14,7 @@ import { crError, crErrorSrc, LETTERS, recordCr, scoreCr } from "../../practice/
 import { crRedoKey } from "../../practice/redo";
 import { CR_TYPE, type CrItem, type CrType } from "../../practice/types";
 import { BreakNote, Choice, ChoiceGroup, ComeBack, Confirm, ElapsedTimer, TimeUp, ErrorCause, NotSure, PaletteCell, PlayerBar, ReportLink, ResumeNote, type Resume, ReviewChoice, ScoreCard, timeShown, useLeaveConfirmation, useShownAttempt, useStartQuestion } from "./common";
+import { countFeature } from "../../lib/usage";
 
 const SECS_PER_ITEM = 90;
 
@@ -118,6 +119,7 @@ function DrillSolve({ items, draftKey, onDone, resume }: { items: CrItem[]; draf
     submitted.current = true;
     writeDraft(draftKey, null);
     update((st) => recordCr(st, id, items, answers, (Date.now() - startAt) / 1000, todayIso(), unsure, away));
+    countFeature("cr:run");
     setConfirming(false);
     leave.allowNextNavigation(); // the review goes into the address (?review=): not a "leave"
     onDone(id);

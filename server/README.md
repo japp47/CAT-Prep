@@ -13,6 +13,7 @@ student API under `/v1` (docs/architecture.md §5, §6):
 | `POST /v1/identity/link-codes`, `/link`, `/recover`, `/recovery-code` | Link a device with a code, get progress back with the recovery code (B4) |
 | `GET /v1/devices`, `DELETE /v1/devices/{id}` (`me` = this browser) | The device list; remove one |
 | `GET /v1/me/export`, `DELETE /v1/me` | Everything the server keeps, as a download; delete it everywhere (B5) |
+| `POST /v1/usage` | Daily usage totals from the browser (D5): pages, features, referrers, timed first tries of sets. No cookie read, nothing about the sender kept; 120 batches an hour per address. Totals in `usage.counts` and `usage.set_times`; staff read them at `GET /v1/admin/usage?days=N` |
 
 Every kind of progress syncs (`SyncKinds` in `cmd/api/main.go`, checked against the browser's list by a test). In
 prod, `/v1` answers 503 until `PROXY_SECRET`, `IP_HASH_KEY` and `TURNSTILE_SECRET` are set, so the live server runs

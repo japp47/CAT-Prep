@@ -1,3 +1,4 @@
+import { MONTH } from "../lib/date";
 import { DILR_PHASE_TEXT } from "./dilr/phases";
 import type { SectionDef, SectionId } from "./types";
 import { VARC } from "./varc";
@@ -32,7 +33,20 @@ const QUANT: SectionDef = {
   maxQ: 22,
   practiceTypes: ["Arithmetic", "Algebra", "Geometry", "Number system", "Modern maths", "Other"],
   errorTypes: ["Arithmetic", "Algebra", "Geometry", "Number system", "Modern maths", "Other"],
+  liveSince: "2027-01-01",
 };
+
+/**
+ * When a section that is not in the timetable yet opens, as the words after "opens": "in January" in the same year,
+ * "in January 2027" across one, and "soon" once that day has gone by and it is still not live. Three pages used to
+ * spell the month out, so each went wrong on the first of it; they all ask this instead.
+ */
+export function opensIn(sec: SectionDef, today: string): string {
+  if (!sec.liveSince || today >= sec.liveSince) return "soon";
+  const [y, m] = sec.liveSince.split("-");
+  const month = MONTH[+m - 1];
+  return y === today.slice(0, 4) ? `in ${month}` : `in ${month} ${y}`;
+}
 
 export const SECTIONS: SectionDef[] = [VARC, DILR, QUANT];
 export const SECTION_BY_ID: Record<SectionId, SectionDef> = { varc: VARC, dilr: DILR, quant: QUANT };

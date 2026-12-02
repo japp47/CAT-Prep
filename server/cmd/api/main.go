@@ -37,6 +37,7 @@ import (
 	"github.com/japp47/CAT-Prep/server/internal/store"
 	"github.com/japp47/CAT-Prep/server/internal/syncapi"
 	"github.com/japp47/CAT-Prep/server/internal/turnstile"
+	"github.com/japp47/CAT-Prep/server/internal/usage"
 	"github.com/japp47/CAT-Prep/server/migrations"
 )
 
@@ -267,6 +268,11 @@ func v1Routes(ctx context.Context, cfg config.Config, pool *pgxpool.Pool, log *s
 		fbPerHour = 100
 	}
 	fb := feedback.New(feedback.Postgres(pool), log, fbPerHour)
+	usPerHour := 120
+	if !cfg.Prod() {
+		usPerHour = 1000
+	}
+	us := usage.New(usage.Postgres(pool), log, usPerHour)
 
 	rt := httpx.NewRouter()
 	rt.Handle("POST /v1/identity", acc.CreateHandler())
@@ -282,6 +288,8 @@ func v1Routes(ctx context.Context, cfg config.Config, pool *pgxpool.Pool, log *s
 	rt.Handle("GET /v1/me/export", acc.Require(sy.ExportHandler()))
 	rt.Handle("DELETE /v1/me", acc.Require(acc.DeleteHandler()))
 	rt.Handle("POST /v1/feedback", acc.Optional(fb.Handler()))
+	// Usage counts (D5): daily totals, no identity, so no cookie is read.
+	rt.Handle("POST /v1/usage", us.Handler())
 	rt.Handle("GET /v1/auth/google/start", acc.StartHandler())
 	rt.Handle("GET /v1/auth/google/callback", acc.CallbackHandler())
 	rt.Handle("POST /v1/auth/ticket", acc.TicketHandler())
@@ -351,6 +359,7 @@ func v1Routes(ctx context.Context, cfg config.Config, pool *pgxpool.Pool, log *s
 	rt.Handle("GET /v1/admin/reports", acc.Optional(adm.Require(admin.FeedbackRead, adm.ReportsHandler())))
 	rt.Handle("POST /v1/admin/reports/status", acc.Optional(adm.Require(admin.FeedbackResolve, adm.StatusHandler())))
 	rt.Handle("GET /v1/admin/overview", acc.Optional(adm.Require(admin.StatsRead, adm.OverviewHandler())))
+	rt.Handle("GET /v1/admin/usage", acc.Optional(adm.Require(admin.StatsRead, usage.ReportHandler(pool, log))))
 	rt.Handle("GET /v1/admin/ai", acc.Optional(adm.Require(admin.StatsRead, aiSvc.AdminHandler())))
 	rt.Handle("GET /v1/admin/reminders", acc.Optional(adm.Require(admin.StatsRead, adm.RemindersHandler())))
 	rt.Handle("POST /v1/admin/reminders/test", acc.Optional(adm.Require(admin.RemindersManage, adm.RemindersTestHandler())))
