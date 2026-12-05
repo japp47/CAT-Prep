@@ -2,7 +2,7 @@
 
 Branch-by-branch work for the features in `docs/feature.md`, in the order of `docs/plan.md`.
 Each entry is small enough for one pull request. The owner commits and pushes; each entry gives the branch and the commit message.
-Last updated 2 Dec 2026 (4n-1, after CAT 2026). Before that, 24 Oct 2026 (content, sidebar navigation and You page updates; step 3 re-planned).
+Last updated 3 Dec 2026 (4n-3 to 4n-10, the response-sheet tool). Before that, 2 Dec 2026 (4n-1, after CAT 2026). Before that, 24 Oct 2026 (content, sidebar navigation and You page updates; step 3 re-planned).
 
 **Every branch, before it is called done:**
 - `npm run typecheck`, `npm test`, `npm run build`, `npm run size` (and `npm run catalog` after content changes).
@@ -375,6 +375,38 @@ Full entries are written here when a step comes within two steps of being built:
 
 ### 4a. Logical reasoning first (D37)
 **4a.1 LR set format and content, built 24 Oct 2026** on `feat/lr-sets`: `LrSet` and `LR_TYPE` in `practice/types.ts`; `content/lr/<type>.json` (one file per type) joined in `practice/lr/index.ts`; `loadLrFile` in `bank.ts`; `Need.lr` and `Content.lrSets` in `content.ts`; `LR_CATALOG` and `LR_FILE` from `npm run catalog`; `titaMatches` and `lrRight` in `practice/lrcheck.ts`. Tests: every set's shape and answers (`content.test.ts`), file and catalog agreement, the import guard, typed-answer matching. One original example set (`arr-round-table`).
+
+### 4n-3 to 4n-10. The CAT 2026 response-sheet tool (features F112 to F118, D121 to D125), planned 3 Dec 2026
+One branch each; later branches add to the earlier ones and each can ship alone. Upload and score ship first: the peak is 3–5 Dec.
+
+**4n-3. Docs and this week's dates**, built 3 Dec 2026 · `docs/response-sheet` (or with 4n-4) · `docs: plan the CAT 2026 response sheet tool and add this week's exam dates`
+Files: `docs/research/response-sheet.md`; `analyze.md` (A207 to A219, D121 to D125), `feature.md` (F112 to F118; §5, the 2 Dec preamble and F107 narrowed to D121), `plan.md` (step 4n), this entry, `architecture.md` (the sheet flow); `CLAUDE.md` (the audience line); `src/data/updates.ts` (`CHECKED` 3 Dec: the key and objection dates, after-CAT steps, IIFT, the December exams; "2.44 lakh appeared" removed, A219).
+Done when: no doc says nothing is built for this year's takers without naming D121; `/updates` shows the new items.
+
+**4n-4. Parser and scoring**, built 3 Dec 2026 · `feat/sheet-parser` · `feat: parse and score CAT response sheets on the device`
+Files: `src/sheet/types.ts` (`Sheet`, `SheetQ`, no name fields), `tokens.ts` (HTML to text lines and markers, scripts dropped, entities decoded), `mhtml.ts` (quoted-printable and base64 parts; images as data the page can show), `parse.ts` (`parseHtml`, `parseMhtml`, `parsePdfText`, warnings), `keys.ts` (versioned keys by option ID; the slot from question IDs; empty until the official key is entered), `score.ts` (`scoreSheet`, `leftOnTable`, `withinReach`, `rescoreDiff`; TITA through `titaMatches`); synthetic fixtures built in `src/sheet/fixtures.ts`.
+Tests (`src/sheet/*.test.ts`): section counts and the arithmetic (a wrong TITA scores 0); **the parsed JSON never holds the fake name, application number, centre or date**; answered-and-marked counts as answered; TITA with spaces, decimals, ranges, lists and `NA`; a missing tick; 67 questions; a page that is not a sheet; MHTML decoding; a PDF without a key scores TITA only; MCQs with no ticks give "key unreadable" and no MCQ score; the slot found from IDs; the re-score diff.
+Done when: the checks pass. **Before promoting the tool:** the owner runs one real sheet through the parser locally (a script outside the repo) and checks the counts and ticks; the sheet is never committed.
+
+**4n-5. Percentile tables and minimums** · `content/pct-tables` · `feat: add DILR, QA and overall percentile tables and the IIMs' published minimums`
+Files: `src/data/percentiles.ts` (DILR, QA, overall for 2023–25 from results-based tables, copied as printed), `src/data/cutoffs.ts` (minimums with status, source and date). Tests: tables rise, sources present, `estimate()` gives a range.
+
+**4n-6. The page** (4 Dec, upload first) · `feat/sheet-page` · `feat: add the CAT 2026 response sheet page`
+Files: `src/pages/sheet/Landing.tsx`, `Result.tsx` (lazy); `src/sheet/store.ts` (`cat-prep-sheet`, outside `State`), `toReview.ts`; `src/lib/state.ts` (`MockReview.from` gains `"response-sheet"`, A212); `pages/tracker/MockReview.tsx`, `Log.tsx`; `src/lib/sheetPrefill.ts`, `pages/Setup.tsx` (`?from=sheet`); `public/_headers` (`img-src https://cdn.digialm.com` in `/*` and both `/panel` rules, A216); `lib/usage.ts` (`cat-2026/response-sheet`; `sheet:*` features); `lib/seo.ts`, `App.tsx` (routes, titles); `pages/Privacy.tsx` (a response-sheet section).
+Tests: `toReview` through `sanitize`; `pageName`; the import guard; main script under 155 KB. By hand: 390 and 1440, both themes, reduced motion; localStorage holds no name or "digialm".
+
+**4n-7. The link fetch** (4 Dec) · `feat/sheet-fetch` · `feat: fetch a response sheet from its link without keeping it`
+Files: `server/internal/sheet` (URL rules, a dial guard against private addresses, one on-host redirect, 7 s, 4 MB, per-address and global limits, 6 in flight, a breaker, logs without the URL, A214), `internal/config` (`SHEET_FETCH`), `cmd/api/main.go`.
+Tests: `httptest.NewTLSServer` with a test dialer: happy path; wrong host, scheme, port, userinfo, path; off-host redirect; private addresses refused; over 4 MB; timeout; not a sheet; 429, 503, breaker; the captured log never holds the path. `v1_sheet_int_test.go`.
+
+**4n-8. Anonymous answer counts** (5 Dec) · `feat/sheet-crowd` · `feat: count how students answered each question, with no ids`
+Data: migration `00021_crowd.sql`, `crowd.answers(exam, qid, band, answer, n)`. Files: `server/internal/crowd`, the client. Tests: cleaning; two posts add up; no column could identify a sender; thresholds. **Deploy:** `make migrate-prod` first.
+
+**4n-9. Re-solve and share** (5–6 Dec) · `feat/sheet-resolve-share` · `feat: re-solve the questions you missed and share the marks within reach`
+Tests: the arithmetic; the card painter's input type has no name.
+
+**4n-10. Objection helper** (by 8 Dec 12:00) · `feat/sheet-objections` · `feat: flag questions worth an objection from the anonymous counts`
+Tests: the rule table at its minimums.
 
 ### 4n-2. Usage counts (feature F49, D5), built 2 Dec 2026
 `feat/usage-counts` (or with `chore/after-cat-2026`) · `feat: count how the site is used as daily totals with no ids, and show them on the admin page`

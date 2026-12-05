@@ -2,7 +2,7 @@
 
 Checks that the spec (`docs/feature.md`), the plan (`docs/plan.md`, `docs/architecture.md`) and the code agree, before the next step is built.
 Redo this check at the start of each step; add findings at the top of section 3 with the date.
-Last updated 2 Dec 2026 (after CAT 2026: A194 to A206, D117 to D120; D5 decided and built). Before that, 19 Nov 2026 (step 4b planned: first paint D115, a plan that fits you D116; the extension's side panel, D110; article practice page layout; admin responsive layout; DI research and plan, F90 to F96; older sections kept below).
+Last updated 3 Dec 2026 (the response-sheet tool: A207 to A219, D121 to D125). Before that, 2 Dec 2026 (after CAT 2026: A194 to A206, D117 to D120; D5 decided and built). Before that, 19 Nov 2026 (step 4b planned: first paint D115, a plan that fits you D116; the extension's side panel, D110; article practice page layout; admin responsive layout; DI research and plan, F90 to F96; older sections kept below).
 
 ---
 
@@ -76,6 +76,38 @@ The research is a product review (sections 1 to 8), a backend plan, and a note o
 Thinking practice (Arcade, Manager Lab, DILR and Quant ideas), community, and reminders. **Adopted** as F56 to F78 with these changes: CAT Coach first, nothing moves DILR or Quant; the Arcade is one daily puzzle in four DILR-like kinds, generated and proved unique by code; Manager Lab becomes the manager track after CAT 2027, in two seasons (getting in, then ready for the MBA), with PI, GD and MBA-ready basics added; community starts from discussions under our own questions with a spoiler gate, then the doubt forum, then private groups, public communities last; reminders go to the inbox first and web push only where it works. **Not adopted:** Sudoku and chess, direct messages, a social feed, image uploads at first, public communities at launch, more than one reminder a day.
 
 ## 3. Consistency check: spec vs plan vs code
+
+### 3 Dec 2026, the response-sheet tool (D121 to D125; research `docs/research/response-sheet.md`)
+
+CAT 2026 response sheets and the provisional key came out on 3 Dec 2026, around 3 PM. About 20 coaching sites run "score calculators". All are free, and all of them collect leads: a phone OTP (iQuanta, Rodha, Optima, Careers360), an admit-card upload (Career Launcher, Arun Sharma), or results held back until you fill in a profile (Optima). Most fetch the whole sheet, name and application number included, to their own servers. The owner asked for 99ile's version, for marketing, with a twist. On 3 Dec they chose: the exact score, then a CAT 2027 plan; a pasted link or an uploaded file, with nothing stored; and anonymous per-question totals only.
+
+The twist: other calculators stop at your score. 99ile works out the marks you could still have won, re-solves those questions with you, and never reads your name.
+
+| # | Finding | Impact | Fix (where) |
+|---|---|---|---|
+| A207 | Every competitor asks for a phone number, an admit card or a profile, and keeps the sheet with the name on it | Privacy is the one thing none of them offers | The parser's types have no field for name, application number, centre or date, and a test checks that a fake name never appears in its output (D124). Scoring runs on the device |
+| A208 | The response sheet marks the MCQ key with a tick image (`td.rightAns` with `tick.png`; wrong options are `td.wrngAns` with `cross.png`). A PDF of the sheet loses the images, so it loses the key | A PDF upload cannot score MCQs from the sheet itself | The key is also kept as a content file keyed by option ID (D125). A PDF for a slot that has no key file scores TITA only and says so |
+| A209 | Option numbers are shuffled per candidate. The option *IDs* (`Option 1 ID … Option 4 ID`) and the question IDs are the same for everyone in a slot | A key by option position would score other students wrongly | The key is keyed by option ID; the slot is found from the question IDs (D125) |
+| A210 | CAT 2025 sheets printed `Possible Answer: NA` for some QA TITA questions, and some TITA answers are ranges (`Answer Type: Range`) or several values | A TITA left without a key would count as wrong | A TITA without a readable key is marked "no key yet", left out of the score, and named in a warning; ranges and lists are matched (D125) |
+| A211 | The sheet's exact markup was taken from open-source parsers (TCS iON's digialm pages, used for CAT, IPMAT, CUET, GATE, SSC), not from a sheet we have seen | A markup change would give wrong scores | The parser reads text labels first (`Question ID :`, `Chosen Option :`) and the tick by class *or* image. If a sheet has MCQs but no ticks are found, it says the key could not be read and shows no MCQ score. One real sheet, read on the owner's machine and never committed, must be checked before the tool is promoted |
+| A212 | `MockReview.from` is `"manual" \| "sectional" \| "arena"`, and the sanitizer turns any other value into `"manual"` (`lib/state.ts:395`) | A review saved from a sheet would sync as a manual one | Add `"response-sheet"` to the type and the sanitizer in 4n-6 |
+| A213 | Vitest runs in node, so `DOMParser` is not there; a sheet parsed into the page's DOM would also run its scripts and load its images | Tests could not cover a DOM parser, and the sheet's markup would reach the page | `src/sheet/` is pure TypeScript on strings (regex tokens), with scripts dropped. The sheet's HTML never enters the page's DOM |
+| A214 | A Go `*url.Error` carries the full URL, and the sheet link holds the candidate's application number | Logging `err.Error()` would put a student's id in the logs | The fetch logs only a result word, milliseconds and KB (D122) |
+| A215 | The `/v1` deadline and the Pages proxy are both 10 s | A slow digialm answer would end in a proxy error | The fetch has a 7 s budget, then a plain error that offers the upload |
+| A216 | A per-path CSP rule in `public/_headers` applies only on a full page load, not after a click inside this single-page app | Sheet images would be blocked when the student arrives from another page | `https://cdn.digialm.com` is added to `img-src` in the site-wide `/*` rule and both `/panel` rules (images only) |
+| A217 | Anonymous counts can be poisoned by fake posts | A false "most students chose B" could push a student to a wrong objection | Strict checks, a full sheet required, three posts a day per address, thresholds before anything shows, cautious wording (D123) |
+| A218 | `CLAUDE.md`, F107's "Done when" and feature.md §5 say nothing is built for this year's takers | They contradict D121 | All three now name the one exception |
+| A219 | `updates.ts` said "2.44 lakh appeared" for CAT 2026; that figure is a coaching site's estimate, not an official count | A wrong fact on the news page | Removed; 2.84 lakh registered stays as Reported |
+
+**D121.** D120 is lifted for one tool only: the CAT 2026 response-sheet tool. Allowed: the raw score, where the marks went, a re-solve of the student's own skipped and wrong questions ("marks within reach"), a CAT 2027 plan, a percentile *range* from past years' results-based tables with its sources, and an objection helper. Still banned: call predictors, slot ranks, leaderboards, expected-percentile pages, anything that asks for a phone number. Any other tool for the takers of an exam just sat needs the owner first.
+
+**D122.** A pasted link is fetched by our server from `cdn.digialm.com` only, once per click, with nothing logged or kept. It goes in a POST body, never a query string. A `SHEET_FETCH` switch turns it off, and the upload (.html, .mhtml, PDF, read in the browser) is always offered on the same screen.
+
+**D123.** The crowd totals count the *chosen option* per slot, question and band (top or rest), never right or wrong, so they survive key changes and the server never needs the key. No day column, no id. "X% of 99ile users chose this" shows from 50 sheets in a slot; an objection flag needs 200 sheets in the slot and 40 top-band answers for the question.
+
+**D124.** Question text and images are never stored, sent or republished. The re-solve shows the student's own copy, held in memory. Public lists give the question number, its ID and percentages only. Test sheets are synthetic ("Test Candidate", `CAT26000000000`, placeholder text); a real sheet is never committed.
+
+**D125.** The answer key is keyed by option ID, never by position, and versioned (`provisional-2026-12-03`, later `final`). TITA keys come from the sheet when it prints them. A key change re-scores a saved sheet and shows what moved.
 
 ### 2 Dec 2026, after CAT 2026: stale pages, the re-plan and the USP (D117 to D120; research `reports/After CAT 2026 what 99ile builds.md`)
 

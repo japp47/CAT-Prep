@@ -410,6 +410,15 @@ The ⌘K palette and History (F51) read the student's own state in the browser. 
 - The spoiler gate is checked on the server: a thread's posts are returned only if the identity has a synced attempt of that question (or the student says they did it on another device without sync, which unlocks it locally only).
 - Text and KaTeX source stored; rendered in the browser with HTML escaped. Rate limits per account, link holding for new accounts, hide on three reports.
 - Size: text only, about 1 KB a post; 100,000 posts is about 100 MB, inside the free database with sync.
+**Response sheets (F112 to F118, D121 to D125; planned 3 Dec 2026).** The student's sheet is scored on their own device, and nothing that names them leaves it.
+- *In:* an uploaded `.html`, `.mhtml` or PDF is read in the browser (PDF text through the lazy `practice/pdfText.ts`). A pasted link goes to `POST /v1/sheet/fetch` in the body; the server fetches `https://cdn.digialm.com/per/g…/AssessmentQPHTMLMode1/….html` only, through a dialer that refuses private, loopback and link-local addresses (so a DNS answer cannot point it inward), at most one same-host redirect, 7 s and 4 MB, then returns the page as `text/plain` with `no-store`. It logs a result word, milliseconds and KB: never the URL, never `err.Error()`, because a Go `*url.Error` carries the URL and the URL carries the application number.
+- *Parse:* `src/sheet/` is pure TypeScript on strings, so it runs in Vitest's node and the sheet's HTML never enters the page's DOM (its scripts never run). `tokens.ts` turns the HTML into text lines plus markers (section, question panel, right and wrong option, image); `parse.ts` reads the labels (`Question ID :`, `Option n ID :`, `Chosen Option :`, `Given Answer :`, `Possible Answer:`) into `SheetQ`s. The types have no field for name, application number, centre or date, so there is nothing to leak by mistake.
+- *Key:* by option ID, versioned (`keys.ts`). From the sheet's ticks when present, else from the key file for the slot (found from the question IDs). No key for an MCQ means no MCQ score, never a guessed one.
+- *Score:* `score.ts`, pure: +3 right, −1 wrong MCQ, 0 wrong or blank TITA; marks left on the table; marks within reach; a re-score diff when the key changes.
+- *Keep:* `cat-prep-sheet` in localStorage, outside `State`, so it never syncs: question IDs, sections, chosen and given answers, keys, solved IDs. No question text, link or name. A saved mock review (`from: "response-sheet"`) syncs like any review and holds no question text.
+- *Crowd:* `POST /v1/crowd/sheet` adds the chosen option per question to `crowd.answers(exam, qid, band, answer, n)`: no day, no id, three posts a day per address. `GET /v1/crowd/{exam}` is cached in memory for five minutes. Counts of choices, not of right answers, so a key change never makes them stale.
+- *CSP:* `img-src` gains `https://cdn.digialm.com` in the site-wide rule (a per-path rule would miss a move inside the single-page app) so a re-solve can show the student's own question images; images load with `referrerpolicy="no-referrer"`.
+
 
 ## The address (12 Nov 2026)
 

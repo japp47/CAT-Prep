@@ -692,7 +692,7 @@ Research: `docs/research/notifications.md`. This is the functional spec. The ema
 - every rule above has a test.
 
 ### After CAT 2026 (2 Dec 2026; research `reports/After CAT 2026 what 99ile builds.md`, D117 to D120)
-CAT 2026 was held on 29 November. None of these features is for its takers: no score calculator, no answer-key tool, nothing about the 2026 score (D120). They are for students starting CAT 2027 now, repeaters included. The USP they share: **proven, not asserted.** Every claim on the site can be checked: the answer by the line that decides it, a set's difficulty by measured times, a plan change by the dated pattern change behind it.
+CAT 2026 was held on 29 November. None of these features is for its takers: nothing about the 2026 score (D120), with one exception chosen on 3 Dec 2026, the response-sheet tool (F112 to F118, D121). They are for students starting CAT 2027 now, repeaters included. The USP they share: **proven, not asserted.** Every claim on the site can be checked: the answer by the line that decides it, a set's difficulty by measured times, a plan change by the dated pattern change behind it.
 
 #### F104. News that says how sure it is, and papers that stay current — Built 2 Dec 2026 (`chore/after-cat-2026`)
 **Problem.** After an exam the news page mixes the official bulletin, coaching reports and guesses. On 2 Dec 2026 our page still counted down to CAT 2026, and CAT 2024 Slot 3 and CAT 2025 had no paper link, because the PDF source never published them.
@@ -716,7 +716,7 @@ CAT 2026 was held on 29 November. None of these features is for its takers: no s
 **Problem.** Repeaters decide whether to try again when the results come out, then restart from chapter one.
 **What the student gets.** On the setup, "I sat CAT 2026": the student types their sectional percentiles from the scorecard and re-solves their own slot's paper untimed through the existing mock review. Code sets the first protocol by last percentile (concepts first when low, weekly mocks from day one when high). A card: "N of the marks I lost were ones I solved untimed."
 **How.** `planner/fit.ts` rules, the mock review's re-solve (built), the CAT 2026 slot papers once exact versions exist.
-**Done when:** a repeater gets a different first month from a first-time taker with the same hours; nothing computes a 2026 score or percentile.
+**Done when:** a repeater gets a different first month from a first-time taker with the same hours. A sheet saved by the response-sheet tool (F113) fills in the re-solve; nothing here computes a 2026 percentile.
 
 #### F108. One article, one verified set, shared — Planned (February to March 2027; needs D5)
 **Problem.** Each student who brings the same article to the extension pays for a new generation and a new check, and the set nobody else will see is never improved.
@@ -737,6 +737,40 @@ CAT 2026 was held on 29 November. None of these features is for its takers: no s
 #### F111. What you don't need to buy before June — Planned (February to March 2027)
 **What the student gets.** A dated, sourced page of CAT 2027 course prices (₹25,000 to ₹55,000 in December 2026) and what each phase of preparation needs, so a starter does not pay in December for mocks they will use in June.
 **How.** Content with sources and a "checked on" date, like the updates page.
+
+### The CAT 2026 response-sheet tool (3 Dec 2026; research `docs/research/response-sheet.md`, D121 to D125)
+The one exception to D120, chosen by the owner on 3 Dec 2026. Other calculators stop at your score and ask for your phone number. This one works out the marks you could still have won, re-solves those questions with you, and never reads your name. No login, no phone number, nothing stored on a server. Routes: `/cat-2026/response-sheet` (indexable: the form and how to get your sheet) and `/cat-2026/response-sheet/result` (not indexed).
+
+#### F112. Score, and where the marks went — Planned (upload by 4 Dec, the full MVP by 6 Dec 2026)
+**Problem.** A student with a response sheet wants the score, then the next question: what went wrong, and was it fixable?
+**What the student gets.** The raw score by section (+3, −1 for a wrong MCQ, 0 for a wrong or blank TITA), attempts and accuracy, MCQ and TITA apart. **Marks left on the table:** each wrong MCQ cost 4 against a right answer and 1 against a skip; a blank TITA was a free guess; results per RC passage and per DILR set ("you tried 2 of 5 sets"). A percentile shown only as a range per section and overall, labelled "estimate from past years' results-based tables" with the sources. "What your score means": the IIMs' published minimums as dated, sourced content, worded as "a minimum to be considered, not a call". The after-CAT dates: objections, final key, results, exams still open this month.
+**How.** `src/sheet/` parses a pasted link's page (fetched by the server, F114's sibling 4n-7) or an uploaded .html, .mhtml or PDF in the browser, and scores on the device. The key is keyed by option ID and versioned (D125). If the MCQ key cannot be read, the MCQ score is not shown.
+**Done when:** a synthetic sheet of every shape scores right in tests; the parsed output never holds the fake name or application number; a PDF with no key file scores TITA only and says so.
+
+#### F113. Re-solve, and the marks within reach — Planned (5–6 Dec 2026)
+**What the student gets.** Their own skipped and wrong questions, untimed, from their own copy held in memory (text as text; images from their own link or the saved file; else "open Q14 in your sheet"). The result: "N marks within reach", the one place the yellow highlighter is used. Then "Will you take CAT 2027?" Yes or Not sure: three facts, then Setup prefilled (`stand: repeat`, the weakest section). No: the interview timeline. "Save as a mock review" adds three Mock rows and three reviews (`from: "response-sheet"`, one shared group). "Forget this sheet" removes everything.
+**How.** `sheet/toReview.ts` on the mock review's types (`practice/mockreview.ts`); `lib/sheetPrefill.ts` for Setup; the sheet store (`cat-prep-sheet`) sits outside `State`, so it never syncs.
+**Done when:** a saved review round-trips through `sanitize` with its origin kept; the store holds no text, link or name.
+
+#### F114. How others answered — Planned (5 Dec 2026)
+**What the student gets.** "X% of 99ile users in your slot chose this", from 50 sheets in a slot. A checkbox in plain view, ticked by default: "Add my answers to the anonymous totals (no name, no score)".
+**How.** `POST /v1/crowd/sheet`, `GET /v1/crowd/{exam}`; table `crowd.answers(exam, qid, band, answer, n)` counting chosen options (D123).
+**Done when:** two posts add up; no column can tell who sent what; nothing shows under the thresholds.
+
+#### F115. Objection helper — Planned (live by 8 Dec 2026, 12:00)
+**What the student gets.** A question is flagged only when its slot has at least 200 sheets, it has at least 40 top-band answers, at least half the top band chose one other option, and under a quarter chose the key. The wording allows "it may be a trap". The fee is shown as unconfirmed, with the dates and the official link; there is no file button. A public "most-missed questions" list per slot gives number, ID and percentages, never the question.
+**Done when:** the rule table is tested at its minimums.
+
+#### F116. Final-key re-score — Planned (third week of December 2026)
+The key file moves to `final`; a saved sheet re-scores and shows what changed.
+
+#### F117. Share card — Planned (5–6 Dec 2026)
+A 1080×1920 card, "I found 17 marks I could have won" by default; the score only if the student ticks it. No name, logos or ranks. Links carry `?ref=card`. Reuses the clip painter's size and `wrap` (`components/clipDraw.ts`).
+
+#### F118. The extension reads an open sheet — Later (CAT 2027)
+The side panel runs the same parser on an open sheet and sends only the parsed answers to the page.
+
+**Cut:** call predictor, slot rank, leaderboards, normalisation claims, AI (the score is computed).
 
 ### Community: learn together, solve independently
 Review: `docs/research/beyond-cat.md` §2. Needs accounts (B7, Google sign-in): posting is tied to an account, never to an anonymous sync identity. 18 and over, as sync. Text and maths (KaTeX) first; images later.
@@ -831,7 +865,7 @@ Short; each gets a full entry here when it moves into the next two steps.
 ## 5. Not doing
 - A general chatbot. AI has a job tied to the student's own practice, or it is not built.
 - Copying real CAT questions or coaching material into the site.
-- Anything for students who have just sat a CAT: score calculators, answer-key tools, "expected percentile" pages (D120).
+- For students who have just sat a CAT: call predictors, slot ranks, leaderboards, "expected percentile" pages (D120, narrowed by D121: the response-sheet tool, F112 to F118, is the one exception).
 - Mandatory sign-up, ads, or selling data.
 - Counting hours studied as progress on its own.
 - Direct messages between students, a general social feed, follower counts.
